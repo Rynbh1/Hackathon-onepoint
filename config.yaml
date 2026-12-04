@@ -17,6 +17,9 @@ memory:                    # mémoire persistante hiérarchique (memory/) : dép
   enabled: true            # --no-memory pour un run sans mémoire, --forget pour repartir de zéro
   dir: .memory             # gitignoré ; python -m memory <dépôt> pour la consulter
   cache_llm: true          # relire les réponses LLM déjà obtenues sur un contenu inchangé
+self_critique:             # autocritique récursive (llm/critique.py) : le modèle relit ses constats
+  rounds: 0                # n tours au plus, arrêt dès qu'il ne change plus d'avis ; 0 = coupé ; audit.py --critique n
+  backends: [ollama, claude]
 exclude_dirs: []           # en plus de .git, node_modules, dist, build... (core/inventory.py)
 
 # Surcharges par check : enabled, params (fusionnés), model
