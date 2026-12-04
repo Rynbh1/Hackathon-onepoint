@@ -86,8 +86,9 @@ def cost(run_id: str) -> dict:
         if e.get("stage") == "verify":
             c["verify"] = {k: e.get(k) for k in
                            ("in", "proof_rejected", "duplicates", "reviewed", "claude_rejected", "out")}
-        if e.get("model") and (e.get("tokens_in") or e.get("tokens_out") or e.get("ms")):
-            side = c["local" if is_local_model(e["model"]) else "cloud"]
+        if e.get("stage") == "llm":  # un événement par appel, écrit par llm.ask
+            local = e["backend"] == "ollama" if e.get("backend") else is_local_model(e.get("model", ""))
+            side = c["local" if local else "cloud"]
             side["calls"] += 1
             side["tokens_in"] += int(e.get("tokens_in") or 0)
             side["tokens_out"] += int(e.get("tokens_out") or 0)

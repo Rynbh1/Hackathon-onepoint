@@ -106,8 +106,15 @@ def dedupe(findings: list[Finding]) -> list[Finding]:
 REVIEW_PROMPT = """Tu es un auditeur senior ({axis}). Un outil automatique a produit le constat ci-dessous.
 Ta tâche : dire s'il est réel dans ce code, et avec quelle sévérité.
 
-Barème : critique = exploitable à distance, fuite de données, parcours bloqué ;
-majeure = défaut réel à corriger avant la mise en production ; mineure = hygiène, impact faible.
+Barème de l'équipe (à appliquer tel quel, il prime sur ton propre jugement) :
+- critique = exploitable à distance, fuite de données, parcours bloqué. Ex. : injection SQL ou de
+  commande, XSS sur une donnée utilisateur (`<%-`, `innerHTML`), secret ou clé API en dur dans le code,
+  `.env` commité, route admin sans auth, mot de passe en clair ou en MD5, formulaire inutilisable au clavier.
+- majeure = défaut réel à corriger avant la mise en production. Ex. : CORS `*`, pas de `helmet`, cookie
+  sans `HttpOnly`, image sans `alt`, champ sans `label`, contraste sous 4,5:1, `outline:none`, `dist/` ou
+  `node_modules` commité, image de plus de 500 Ko, requête N+1, CVE non critique.
+- mineure = hygiène, impact faible. Ex. : `var`, `==`, `console.log` oublié, police TTF, `meta description` absente.
+Si le constat correspond à un exemple du barème, garde la sévérité de l'exemple.
 
 Constat : [{severity}] {problem}
 Fichier : {file}, ligne {line}
@@ -116,6 +123,9 @@ Correction proposée : {fix}
 
 Code autour (chaque ligne commence par son numéro) :
 {context}
+
+Si ce contexte ne suffit pas (donnée venant d'un autre fichier, middleware, configuration),
+ouvre les fichiers utiles du dépôt avec Read, Grep ou Glob avant de trancher.
 
 Réponds UNIQUEMENT avec ce JSON :
 {{"real": true, "severity": "critique | majeure | mineure", "reason": "une phrase en français"}}
@@ -156,14 +166,15 @@ def _review(f: Finding, lines: list[str], ctx, model: str) -> None:
         evidence=f.evidence, fix=f.fix, context=_context(lines, f.line))
     t = time.monotonic()
     try:
-        ans = ctx.ask(prompt, model=model, schema=REVIEW_SCHEMA, files=[f.file]) or {}
-    except Exception as e:  # le LLM qui tombe ne fait pas tomber le run : constat gardé
-        ctx.emit(ctx.run_id, "verify_claude", f.check_id, "error", model=model, file=f.file,
+        ans = ctx.ask(prompt, model=model, schema=REVIEW_SCHEMA, files=[f.file],
+                      task_id=f"verify:{f.check_id}") or {}
+    except Exception as e:  # LLMError (déjà tracée par llm.ask) : le constat est gardé tel quel
+        ctx.emit(ctx.run_id, "verify_claude", f.check_id, "error", file=f.file,
                  line=f.line, error=repr(e))
         return
     ms = int((time.monotonic() - t) * 1000)
     if "real" not in ans:  # stub du chemin A, ou réponse inexploitable : on ne tranche pas
-        ctx.emit(ctx.run_id, "verify_claude", f.check_id, "skipped", model=model, ms=ms,
+        ctx.emit(ctx.run_id, "verify_claude", f.check_id, "skipped", duration_ms=ms,
                  file=f.file, line=f.line)
         return
     before = f.severity
@@ -176,7 +187,7 @@ def _review(f: Finding, lines: list[str], ctx, model: str) -> None:
         f.confidence = max(f.confidence, 0.9)
         f.status = "verified"
         decision = "confirmed" if f.severity == before else "recalibrated"
-    ctx.emit(ctx.run_id, "verify_claude", f.check_id, decision, model=model, ms=ms,
+    ctx.emit(ctx.run_id, "verify_claude", f.check_id, decision, duration_ms=ms, reviewer=model,
              file=f.file, line=f.line, severity_before=before, severity_after=f.severity,
              reason=str(ans.get("reason", ""))[:300])
 
