@@ -40,7 +40,7 @@ En PowerShell, l'étape 3 s'écrit :
 
 | Chemin | Branche | Tu écris uniquement dans |
 |---|---|---|
-| **A** — Moteur LLM, planificateur, cascade | `track-a-moteur` | `llm/`, `audit.py`, `config.yaml` |
+| **A** — Moteur LLM, planificateur, cascade | `Track-A---Moteur,-LLM,-planificateur,-cascade` | `llm/`, `audit.py`, `config.yaml` |
 | **B** — Accessibilité + Green IT | `track-b-a11y-green` | `checks/a11y/`, `checks/green/`, `prompts/a11y_*`, `prompts/green_*` |
 | **C** — Sécurité + Qualité + RGPD | `track-c-secu-quality` | `checks/secu/`, `checks/quality/`, `checks/rgpd/`, `prompts/secu_*`, `prompts/quality_*`, `prompts/rgpd_*` |
 | **D** — Vérification, rapport, dashboard | `track-d-report` | `verify/`, `report/`, `dashboard/`, `reports/`, `README.md` |

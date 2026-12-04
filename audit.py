@@ -1,6 +1,6 @@
 """CLI de l'agent d'audit — chemin A.
 
-python audit.py <dépôt> [--mode hybride] [--axes a11y,securite] [--out reports/audit-finale.md]
+python audit.py <dépôt> [--mode hybride|local|cloud|static] [--axes a11y,securite] [--out reports/audit-finale.md]
 """
 from __future__ import annotations
 
@@ -8,9 +8,11 @@ import argparse
 import functools
 import json
 import sys
+import threading
 import time
 import uuid
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
 
@@ -23,13 +25,15 @@ from core import events, inventory, registry
 from core.contracts import AXES, Ctx
 
 ROOT = Path(__file__).resolve().parent
+CHECK_WORKERS = 8  # checks lancés en parallèle ; les backends LLM plafonnent eux-mêmes leurs appels
 
 
 def main(argv: list[str] | None = None) -> Path:
     """Lance un audit et renvoie le dossier du run (runs/<run_id>/)."""
     p = argparse.ArgumentParser(description="Agent d'audit de dépôts")
     p.add_argument("repo", type=Path, help="dossier du dépôt à auditer (lecture seule)")
-    p.add_argument("--mode", choices=["local", "cloud", "hybride"], help="défaut : config.yaml")
+    p.add_argument("--mode", choices=["hybride", "local", "cloud", "static"],
+                   help="défaut : config.yaml ; static = sans LLM (checks statiques seulement)")
     p.add_argument("--axes", help=f"liste séparée par des virgules parmi : {','.join(AXES)}")
     p.add_argument("--out", type=Path, help="copie du rapport, ex. reports/audit-finale.md")
     p.add_argument("--config", type=Path, default=ROOT / "config.yaml")
@@ -42,6 +46,7 @@ def main(argv: list[str] | None = None) -> Path:
         p.error(f"axes inconnus : {sorted(set(axes) - set(AXES))}")
     config = yaml.safe_load(args.config.read_text(encoding="utf-8")) or {}
     repo = args.repo.resolve()
+    llm.ollama.SLOTS = threading.Semaphore(config.get("ollama_parallel", 2))
     mode = args.mode or config.get("mode", "hybride")
     run_id = f"{datetime.now():%Y%m%d-%H%M%S}-{repo.name}-{uuid.uuid4().hex[:4]}"
     run_dir = events.RUNS_DIR / run_id
@@ -54,8 +59,7 @@ def main(argv: list[str] | None = None) -> Path:
               ask=llm.ask, emit=events.emit)
     ctx.ask = functools.partial(llm.ask, ctx=ctx)  # config, dépôt et run_id liés à chaque appel LLM
 
-    findings = []
-    for check in registry.load_checks(config, axes):
+    def run_check(check) -> list:
         files = [f["path"] for f in inv["files"] if check.matches(f["path"])]
         t = time.monotonic()
         try:
@@ -63,10 +67,17 @@ def main(argv: list[str] | None = None) -> Path:
         except Exception as e:  # un check qui plante ne fait pas tomber le run
             print(f"[!] check {check.id} en erreur : {e!r}", file=sys.stderr)
             events.emit(run_id, "check", check.id, "error", error=repr(e))
-            continue
+            return []
         events.emit(run_id, "check", check.id, "ok", ms=int((time.monotonic() - t) * 1000),
                     n_files=len(files), n_findings=len(out))
-        findings += out
+        return out
+
+    checks = [c for c in registry.load_checks(config, axes) if mode != "static" or c.kind == "static"]
+    uses_local = mode in ("local", "hybride") and any(c.kind != "static" for c in checks)
+    with llm.ollama.server(config, uses_local) as url, ThreadPoolExecutor(CHECK_WORKERS) as pool:
+        config["ollama_url"] = url  # notre propre serveur si ollama_parallel > 1 (voir llm/ollama.py)
+        # map garde l'ordre : rapport identique d'un run à l'autre
+        findings = [f for out in pool.map(run_check, checks) for f in out]
 
     findings = verify.verify(findings, ctx)
     n = Counter()

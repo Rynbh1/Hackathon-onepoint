@@ -1,11 +1,13 @@
 # Configuration de l'agent d'audit — propriétaire : chemin A.
 # Les seuils par défaut sont dans chaque check (params) : ici on ne fait que surcharger.
 
-mode: hybride              # local | cloud | hybride
+mode: hybride              # hybride | local | cloud | static (sans LLM)
 models:
   local: qwen3.5:4b        # Ollama
-  cloud: sonnet            # Claude (claude -p --model ...)
+  cloud: opus            # Claude (claude -p --model ...)
 ollama_url: http://localhost:11434
+ollama_parallel: 2         # instances du 4B en parallèle. > 1 : audit.py lance son propre `ollama serve` pendant le run
+                           # (rien à régler sur la machine, ollama trouvé même hors PATH) ; 1 : l'Ollama habituel, une requête à la fois
 limits:
   local_max_lines: 400     # au-delà, le fichier part chez Claude
   confidence_min: 0.7      # en dessous, escalade vers Claude
