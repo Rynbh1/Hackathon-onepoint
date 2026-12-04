@@ -29,10 +29,10 @@
               "id": "green.requetes",
               "name": "green_requetes",
               "shortDescription": {
-                "text": "Après chaque réservation, la liste complète des créneaux est redemandée au serveur et reconstruite alors qu'un seul créneau a changé, ce qui renvoie toute la liste pour mettre à jour une seule ligne"
+                "text": "Après chaque réservation, toute la liste des créneaux est redemandée au serveur et reconstruite, alors que seul le nombre de places du créneau réservé a changé"
               },
               "help": {
-                "text": "Faire renvoyer par le POST de réservation le créneau mis à jour (places_restantes) et ne mettre à jour que l'élément `<li>` concerné, au lieu d'appeler chargerCreneaux()"
+                "text": "Renvoyer dans la réponse du POST le créneau mis à jour (places_restantes) et ne modifier que l'élément `<li>` concerné, au lieu de rappeler chargerCreneaux()"
               },
               "properties": {
                 "tags": [
@@ -46,7 +46,7 @@
         }
       },
       "automationDetails": {
-        "id": "20261204-144747-audit-05-piscine-union"
+        "id": "20261204-153425-audit-05-piscine-union"
       },
       "results": [
         {
@@ -92,7 +92,7 @@
           "ruleIndex": 1,
           "level": "note",
           "message": {
-            "text": "Après chaque réservation, la liste complète des créneaux est redemandée au serveur et reconstruite alors qu'un seul créneau a changé, ce qui renvoie toute la liste pour mettre à jour une seule ligne Correction : Faire renvoyer par le POST de réservation le créneau mis à jour (places_restantes) et ne mettre à jour que l'élément `<li>` concerné, au lieu d'appeler chargerCreneaux()"
+            "text": "Après chaque réservation, toute la liste des créneaux est redemandée au serveur et reconstruite, alors que seul le nombre de places du créneau réservé a changé Correction : Renvoyer dans la réponse du POST le créneau mis à jour (places_restantes) et ne modifier que l'élément `<li>` concerné, au lieu de rappeler chargerCreneaux()"
           },
           "locations": [
             {

@@ -1,11 +1,11 @@
 # Rapport d'audit — audit-finale
 
-<sub>04/12/2026 14:47 · run `20261204-144747-audit-finale-union` · mode `hybride` · 52 constats · note E · modèles `opus`</sub>
+<sub>04/12/2026 15:35 · run `20261204-153501-audit-finale-union` · mode `hybride` · 60 constats · note E · modèles `opus`</sub>
 
 ## Résumé
 
-**Note globale : E.** 52 constats vérifiés : 8 critiques, 27 majeurs, 17 mineurs.
-Axes prioritaires : Accessibilité (E), Sécurité (E), Green IT (D), Qualité du code (E).
+**Note globale : E.** 60 constats vérifiés : 9 critiques, 29 majeurs, 22 mineurs.
+Axes prioritaires : Accessibilité (E), Sécurité (E), Green IT (D), Qualité du code (E), Vie privée / RGPD (D).
 
 À corriger avant toute mise en ligne :
 - 🔴 Fichier .env versionné : ses secrets (SESSION_SECRET, GEOCODAGE_CLE) sont lisibles par toute personne ayant accès au dépôt et à son historique — `.env`
@@ -17,13 +17,13 @@ Axes prioritaires : Accessibilité (E), Sécurité (E), Green IT (D), Qualité d
 | Axe | Note | 🔴 critique | 🟠 majeure | 🟡 mineure | Total |
 |---|:-:|:-:|:-:|:-:|:-:|
 | Accessibilité | **E** | 0 | 10 | 2 | 12 |
-| Sécurité | **E** | 7 | 3 | 0 | 10 |
-| Green IT | **D** | 0 | 6 | 9 | 15 |
+| Sécurité | **E** | 7 | 2 | 1 | 10 |
+| Green IT | **D** | 0 | 6 | 10 | 16 |
 | Qualité du code | **E** | 1 | 8 | 6 | 15 |
-| Vie privée / RGPD | — | · | · | · | non audité |
+| Vie privée / RGPD | **D** | 1 | 3 | 3 | 7 |
 | Maintenabilité / DevOps | — | · | · | · | non audité |
 | Bonnes pratiques web / SEO | — | · | · | · | non audité |
-| **Total** | **E** | **8** | **27** | **17** | **52** |
+| **Total** | **E** | **9** | **29** | **22** | **60** |
 
 ## Quick wins
 
@@ -37,8 +37,8 @@ Corrections de moins d'une heure (effort S) sur des constats critiques ou majeur
 | 🔴 | `server.js:12` | express.static sert la racine du projet : .env, base SQLite, code serveur et package.json sont téléchargeables | Servir uniquement le dossier public : `app.use(express.static(path.join(__dirname, 'public')))` |
 | 🔴 | `server.js:14` | Valeur de repli en dur pour SESSION_SECRET : si la variable manque, le secret publié dans le code est utilisé (jetons/sessions forgeables, accès aux services) | Lire la valeur depuis une variable d'environnement sans valeur par défaut (arrêter l'application si elle manque), puis révoquer et régénérer le secret exposé |
 | 🔴 | `views/trajet.ejs:22` | `<%- c.texte %>` affiche la valeur sans échappement HTML : XSS stockée/réfléchie si elle vient d'un utilisateur | Remplacer par `<%= c.texte %>` (échappé) ; si du HTML est voulu, le nettoyer avant avec DOMPurify/sanitize-html |
+| 🔴 | `routes/trajets.js:17` | La route publique `GET /` (sans contrôle de connexion) lit email, telephone des personnes : ces coordonnées sont servies à n'importe quel visiteur ou robot (aspiration, démarchage) alors que la page n'en a pas besoin | Ne sélectionner que les colonnes nécessaires à l'affichage public (ex. prénom) ; réserver les coordonnées aux utilisateurs connectés et concernés (middleware d'authentification), ou passer par une messagerie interne |
 | 🔴 | `public/js/carte.js:18` | Le front appelle `POST /api/reserver/…` mais aucune route Express ne correspond : la fonctionnalité ne marche pas (404) et le code est mort | Déclarer la route côté serveur (ex. `router.post('/api/reserver/:id', ...)`) ou supprimer l'appel et le bouton qui le déclenche |
-| 🟠 | `routes/compte.js:22` | Jeton de sécurité généré avec Math.random() : valeur prédictible, un attaquant peut deviner le jeton (réinitialisation de mot de passe…) | Utiliser `crypto.randomBytes(32).toString('hex')` ou `crypto.randomUUID()`, et stocker le jeton haché avec une expiration |
 | 🟠 | `server.js:8` | Application Express sans helmet : en-têtes de sécurité absents (CSP, X-Frame-Options, HSTS, nosniff) et X-Powered-By exposé | npm i helmet, puis `app.use(helmet())` juste après la création de l'application |
 | 🟠 | `server.js:17` | Cookie sans HttpOnly : un script injecté (XSS) peut lire et voler le cookie de session | Mettre `httpOnly: true` (valeur par défaut d'express-session : supprimer la ligne) |
 
@@ -122,10 +122,6 @@ Corrections de moins d'une heure (effort S) sur des constats critiques ou majeur
   - Extrait : `<p><%- c.texte %></p>`
   - Correction : Remplacer par `<%= c.texte %>` (échappé) ; si du HTML est voulu, le nettoyer avant avec DOMPurify/sanitize-html
   - <sub>effort S · analyse statique · CWE-79, OWASP A03</sub>
-- 🟠 **majeure** `routes/compte.js:22` — Jeton de sécurité généré avec Math.random() : valeur prédictible, un attaquant peut deviner le jeton (réinitialisation de mot de passe…)
-  - Extrait : `const jeton = Math.random().toString(36).slice(2, 10);`
-  - Correction : Utiliser `crypto.randomBytes(32).toString('hex')` ou `crypto.randomUUID()`, et stocker le jeton haché avec une expiration
-  - <sub>effort S · analyse statique · CWE-338, OWASP A02</sub>
 - 🟠 **majeure** `server.js:8` — Application Express sans helmet : en-têtes de sécurité absents (CSP, X-Frame-Options, HSTS, nosniff) et X-Powered-By exposé
   - Extrait : `const app = express();`
   - Correction : npm i helmet, puis `app.use(helmet())` juste après la création de l'application
@@ -134,6 +130,10 @@ Corrections de moins d'une heure (effort S) sur des constats critiques ou majeur
   - Extrait : `cookie: { secure: false, httpOnly: false },`
   - Correction : Mettre `httpOnly: true` (valeur par défaut d'express-session : supprimer la ligne)
   - <sub>effort S · analyse statique · CWE-1004, CWE-614, OWASP A05</sub>
+- 🟡 **mineure** `routes/compte.js:22` — Jeton de sécurité généré avec Math.random() : valeur prédictible, un attaquant peut deviner le jeton (réinitialisation de mot de passe…)
+  - Extrait : `const jeton = Math.random().toString(36).slice(2, 10);`
+  - Correction : Utiliser `crypto.randomBytes(32).toString('hex')` ou `crypto.randomUUID()`, et stocker le jeton haché avec une expiration
+  - <sub>effort S · analyse statique · CWE-338, OWASP A02</sub>
 
 ## Green IT — note D
 
@@ -149,25 +149,29 @@ Corrections de moins d'une heure (effort S) sur des constats critiques ou majeur
 - 🟠 **majeure** `public/img/campus.png` — Image de 3 329 Ko (seuil 500 Ko) : chaque visite la retélécharge
   - Correction : Redimensionner à la taille d'affichage, convertir en WebP/AVIF, compresser (viser < 200 Ko), servir un srcset
   - <sub>effort M · analyse statique · RGESN</sub>
-- 🟠 **majeure** `routes/trajets.js:23` — Le filtrage se fait en JavaScript après avoir chargé toutes les lignes depuis la base, au lieu de réduire le résultat en SQL
+- 🟠 **majeure** `routes/trajets.js:23` — Le filtrage se fait en JavaScript après avoir chargé toutes les lignes depuis la base, alors qu'il pourrait réduire le résultat directement en SQL
   - Extrait : `liste = lignes.filter(function (trajet) { return eval(req.query.filtre); });`
-  - Correction : Traduire les critères de filtre autorisés en clauses WHERE paramétrées dans la requête SQL pour ne charger que les lignes utiles
+  - Correction : Traduire les critères de filtre en clauses WHERE paramétrées dans la requête SQL au lieu de filtrer le tableau en mémoire
   - <sub>effort S · Claude · RGESN</sub>
-- 🟠 **majeure** `routes/trajets.js:26` — Un appel HTTP de géocodage est lancé et attendu pour chaque trajet de la boucle (N+1 séquentiel), et la même adresse de départ est redemandée à chaque fois
+- 🟠 **majeure** `routes/trajets.js:26` — Un appel HTTP de géocodage part, l'un après l'autre, pour chaque trajet de la liste (N+1) : chaque affichage de la page d'accueil fait donc N allers-retours réseau, et les mêmes adresses sont géocodées à nouveau à chaque requête
   - Extrait : `trajet.position = await coordonnees(trajet.depart);`
-  - Correction : Dédupliquer les adresses avec `new Set(liste.map(t => t.depart))`, les géocoder une seule fois via Promise.all (ou un service batch), mettre les résultats en cache dans une Map ou stocker latitude/longitude dans la table trajets
+  - Correction : Stocker latitude et longitude en base quand le trajet est créé, ou ajouter un cache en mémoire par adresse et ne géocoder qu'une fois chaque adresse distincte (Promise.all sur les adresses uniques)
   - <sub>effort S · Claude · RGESN</sub>
 - 🟡 **mineure** `package.json:15` — Moment.js (≈ 70 Ko, ≈ 290 Ko avec les locales) chargé pour 1 usage(s) trouvé(s) dans le code
   - Extrait : `"moment": "2.29.3",`
   - Correction : Retirer Moment.js et le remplacer par du JavaScript/CSS natif (Intl.DateTimeFormat pour les dates)
   - <sub>effort S · analyse statique · RGESN</sub>
-- 🟡 **mineure** `routes/trajets.js:17` — La requête renvoie toutes les colonnes des trajets (t.*) et tous les trajets correspondants, sans LIMIT ni pagination ; chaque ligne déclenche en plus un appel de géocodage
+- 🟡 **mineure** `public/js/carte.js:18` — Après chaque réservation, location.reload() recharge toute la page : le HTML, les scripts, les tuiles de carte et l'état des places sont tous redemandés alors que la réponse du POST suffirait à mettre la vue à jour
+  - Extrait : `fetch("/api/reserver/" + id, { method: "POST" }).then(function () { location.reload(); });`
+  - Correction : Faire renvoyer par /api/reserver/:id le nouveau nombre de places en JSON, puis mettre à jour uniquement les éléments .place dans le DOM sans appeler location.reload()
+  - <sub>effort S · Claude · confiance 90% · RGESN</sub>
+- 🟡 **mineure** `routes/trajets.js:17` — La requête renvoie toutes les colonnes de trajets (t.*) et tous les trajets qui correspondent, sans LIMIT ni pagination (ligne 18 : seulement un ORDER BY). Le volume transféré et rendu grossit avec la table
   - Extrait : `const sql = "SELECT t.*, m.prenom, m.telephone, m.email, m.avatar FROM trajets t JOIN membres m ON m.id = t.conducteur_id " +`
-  - Correction : Ne sélectionner que les colonnes affichées et ajouter `LIMIT ? OFFSET ?` à la suite de `ORDER BY t.date`, avec la page lue dans req.query
+  - Correction : Ne sélectionner que les colonnes affichées et ajouter « LIMIT ? OFFSET ? » avec des paramètres de pagination tirés de req.query
   - <sub>effort S · Claude · RGESN</sub>
-- 🟡 **mineure** `routes/trajets.js:38` — `SELECT *` renvoie tous les commentaires du trajet avec toutes leurs colonnes, sans LIMIT ni pagination
+- 🟡 **mineure** `routes/trajets.js:38` — La requête fait un SELECT * et renvoie tous les commentaires du trajet, sans LIMIT ni pagination
   - Extrait : `db.all("SELECT * FROM commentaires WHERE trajet_id = ?", [trajet.id], function (err2, commentaires) {`
-  - Correction : Écrire `SELECT auteur, texte, date FROM commentaires WHERE trajet_id = ? ORDER BY date DESC LIMIT ? OFFSET ?` avec une pagination
+  - Correction : Ne sélectionner que les colonnes affichées (auteur, texte, date) et ajouter `ORDER BY ... LIMIT ? OFFSET ?`
   - <sub>effort S · Claude · confiance 95% · RGESN</sub>
 - 🟡 **mineure** `views/index.ejs:25` — Image téléchargée dès l'ouverture de la page, même hors écran
   - Extrait : `<img src="/public/img/avatars/<%= t.avatar %>" class="avatar">`
@@ -257,17 +261,48 @@ Corrections de moins d'une heure (effort S) sur des constats critiques ou majeur
   - Correction : Remplacer `var` par `const` (ou `let` si la variable est réaffectée) dans tout le fichier
   - <sub>effort S · analyse statique</sub>
 
+## Vie privée / RGPD — note D
+
+- 🔴 **critique** `routes/trajets.js:17` — La route publique `GET /` (sans contrôle de connexion) lit email, telephone des personnes : ces coordonnées sont servies à n'importe quel visiteur ou robot (aspiration, démarchage) alors que la page n'en a pas besoin
+  - Extrait : `const sql = "SELECT t.*, m.prenom, m.telephone, m.email, m.avatar FROM trajets t JOIN membres m ON m.id = t.conducteur_id " +`
+  - Correction : Ne sélectionner que les colonnes nécessaires à l'affichage public (ex. prénom) ; réserver les coordonnées aux utilisateurs connectés et concernés (middleware d'authentification), ou passer par une messagerie interne
+  - <sub>effort S · analyse statique · RGPD art. 5.1.c, RGPD art. 25, RGPD art. 32</sub>
+- 🟠 **majeure** `db.js:6` — La table `membres` stocke des personnes (e-mail…) mais aucun code ne permet de supprimer un compte ni de purger les données, et aucune durée de conservation n'est documentée : droit à l'effacement et limitation de la conservation non respectés
+  - Extrait : ``db.run(`CREATE TABLE IF NOT EXISTS membres (id INTEGER PRIMARY KEY, prenom TEXT, email TEXT UNIQUE,``
+  - Correction : Ajouter une route authentifiée de suppression de compte (`DELETE FROM membres WHERE id = ?` et les données liées, ou anonymisation) et une purge planifiée des comptes inactifs ; documenter la durée de conservation dans la politique de confidentialité
+  - <sub>effort S · analyse statique · RGPD art. 17, RGPD art. 5.1.e</sub>
+- 🟠 **majeure** `routes/trajets.js:9` — Une donnée personnelle (`adresse`) est envoyée à un service externe : sous-traitance non encadrée (contrat art. 28, transfert hors UE possible), à mentionner dans la politique de confidentialité
+  - Extrait : `const { data } = await axios.get(process.env.GEOCODAGE_URL, {`
+  - Correction : Vérifier que le prestataire est sous contrat de sous-traitance et hébergé dans l'UE (ou couvert par une décision d'adéquation), n'envoyer que le minimum (ex. ville plutôt qu'adresse complète), mettre les résultats en cache et citer ce destinataire dans la politique de confidentialité
+  - <sub>effort S · analyse statique · confiance 90% · RGPD art. 28, RGPD art. 44, RGPD art. 5.1.c</sub>
+- 🟠 **majeure** `views/index.ejs:38` — Le site collecte des données personnelles (e-mail, téléphone, identité…) mais ne contient ni politique de confidentialité ni mentions légales : les personnes ne sont pas informées de la finalité, de la durée de conservation ni de leurs droits
+  - Extrait : `<input type="email" id="email" name="email" autocomplete="email">`
+  - Correction : Ajouter une page « Données personnelles » liée depuis chaque formulaire et le pied de page : responsable du traitement, finalité, base légale, destinataires, durée de conservation, droits (accès, rectification, effacement) et contact ; ajouter une phrase d'information sous le formulaire
+  - <sub>effort S · analyse statique · RGPD art. 12, RGPD art. 13, LCEN art. 6</sub>
+- 🟡 **mineure** `server.js:16` — `saveUninitialized: true` dépose un cookie de session à tout visiteur, même anonyme et avant toute action : traceur non nécessaire déposé sans consentement
+  - Extrait : `saveUninitialized: true,`
+  - Correction : Passer `saveUninitialized: false` : le cookie n'est créé qu'à la connexion (recommandé par la documentation d'express-session pour respecter les lois sur les cookies)
+  - <sub>effort S · analyse statique · confiance 90% · Loi Informatique et Libertés art. 82, ePrivacy art. 5.3</sub>
+- 🟡 **mineure** `views/partials/entete.ejs:7` — Bibliothèque sur un CDN public chargée depuis `unpkg.com` : l'adresse IP de chaque visiteur est transmise à ce tiers, souvent hors UE, sans information ni consentement
+  - Extrait : `<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">`
+  - Correction : Héberger la ressource sur le serveur du site (`npm install` puis servir depuis /public, ou google-webfonts-helper pour les polices) ; pour une vidéo ou une carte, afficher une vignette et ne charger l'iframe qu'après un clic (consentement)
+  - <sub>effort S · analyse statique · confiance 85% · RGPD art. 6, RGPD art. 44, Loi Informatique et Libertés art. 82</sub>
+- 🟡 **mineure** `views/partials/entete.ejs:8` — Bibliothèque sur un CDN public chargée depuis `cdnjs.cloudflare.com` : l'adresse IP de chaque visiteur est transmise à ce tiers, souvent hors UE, sans information ni consentement
+  - Extrait : `<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.css">`
+  - Correction : Héberger la ressource sur le serveur du site (`npm install` puis servir depuis /public, ou google-webfonts-helper pour les polices) ; pour une vidéo ou une carte, afficher une vignette et ne charger l'iframe qu'après un clic (consentement)
+  - <sub>effort S · analyse statique · confiance 85% · RGPD art. 6, RGPD art. 44, Loi Informatique et Libertés art. 82</sub>
+
 ## Méthode et coût de l'audit
 
-- Run `20261204-144747-audit-finale-union`, mode `hybride`, union de 2 runs, 63 checks exécutés, 250 s.
-- Sources des constats retenus : analyse statique 48, Claude 4.
-- Vérification : chaque extrait cité est recherché à sa ligne (± 3) ; 0 constat rejeté(s) faute de preuve, 1 doublon fusionné(s), 17 revu(s) par `opus` dont 0 écarté(s) comme faux positif(s).
+- Run `20261204-153501-audit-finale-union`, mode `hybride`, union de 2 runs, 95 checks exécutés, 148 s.
+- Sources des constats retenus : analyse statique 55, Claude 5.
+- Vérification : chaque extrait cité est recherché à sa ligne (± 3) ; 0 constat rejeté(s) faute de preuve, 1 doublon fusionné(s), 23 revu(s) par `opus` dont 1 écarté(s) comme faux positif(s).
 
 | Modèle | Exécution | Rôle | Appels | Tokens entrée | Tokens sortie | Temps | Coût |
 |---|---|---|:-:|--:|--:|--:|--:|
-| `opus` | cloud (Claude) | checks, vérification | 38 | 372 661 | 19 791 | 231 s | 0.766 $ |
+| `opus` | cloud (Claude) | checks, vérification | 49 | 633 140 | 29 537 | 352 s | 1.217 $ |
 
-- coût API ≈ 0.77 $ · empreinte estimée ≈ 117.74 g CO₂e (hypothèses dans `report/scoring.py`).
+- coût API ≈ 1.22 $ · empreinte estimée ≈ 198.8 g CO₂e (hypothèses dans `report/scoring.py`).
 - Score : Pénalité = 10 × critiques + 3 × majeures + mineures. A = 0, B ≤ 4, C ≤ 12, D ≤ 30, E au-delà ; une seule critique plafonne la note à D.
 - Note globale : moyenne des notes des axes audités, arrondie vers la moins bonne.
 - Effort : S = moins d'une heure, M = une demi-journée, L = chantier de plusieurs jours.

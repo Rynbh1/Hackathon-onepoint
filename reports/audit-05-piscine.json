@@ -1,11 +1,11 @@
 {
   "meta": {
     "repo": "audit-05-piscine",
-    "run_id": "20261204-144747-audit-05-piscine-union",
+    "run_id": "20261204-153425-audit-05-piscine-union",
     "mode": "hybride",
     "sources": [
-      "20261204-144532-audit-05-piscine-f2e1",
-      "20261204-144600-audit-05-piscine-082b"
+      "20261204-153338-audit-05-piscine-93e5",
+      "20261204-153401-audit-05-piscine-1d96"
     ]
   },
   "summary": {
@@ -94,8 +94,8 @@
       "file": "public/js/app.js",
       "line": 52,
       "evidence": "chargerCreneaux();",
-      "problem": "Après chaque réservation, la liste complète des créneaux est redemandée au serveur et reconstruite alors qu'un seul créneau a changé, ce qui renvoie toute la liste pour mettre à jour une seule ligne",
-      "fix": "Faire renvoyer par le POST de réservation le créneau mis à jour (places_restantes) et ne mettre à jour que l'élément `<li>` concerné, au lieu d'appeler chargerCreneaux()",
+      "problem": "Après chaque réservation, toute la liste des créneaux est redemandée au serveur et reconstruite, alors que seul le nombre de places du créneau réservé a changé",
+      "fix": "Renvoyer dans la réponse du POST le créneau mis à jour (places_restantes) et ne modifier que l'élément `<li>` concerné, au lieu de rappeler chargerCreneaux()",
       "refs": [
         "RGESN"
       ],

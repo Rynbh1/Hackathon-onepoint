@@ -122,6 +122,9 @@ def cost(run_id: str) -> dict:
     except (IndexError, KeyError, ValueError):
         pass
     c.pop("_check_ids", None)
+    reports = [e for e in evts if e.get("stage") == "report" and e.get("ms")]
+    if reports:  # durée réelle : somme des runs (une union ne compte pas l'attente entre eux)
+        c["seconds"] = sum(int(e["ms"]) for e in reports) // 1000
     n_runs = sum(1 for e in evts if e.get("stage") == "inventory")
     c["runs"] = n_runs
     if n_runs > 1:  # union : erreurs comptées une fois par run
