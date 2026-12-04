@@ -1,33 +1,33 @@
 {
   "meta": {
     "repo": "audit-05-piscine",
-    "run_id": "20261204-153425-audit-05-piscine-union",
+    "run_id": "20261204-162228-audit-05-piscine-union",
     "mode": "hybride",
     "sources": [
-      "20261204-153338-audit-05-piscine-93e5",
-      "20261204-153401-audit-05-piscine-1d96"
+      "20261204-162104-audit-05-piscine-31b8",
+      "20261204-162148-audit-05-piscine-3853"
     ]
   },
   "summary": {
     "grade": "B",
-    "penalty": 4,
-    "total": 2,
+    "penalty": 14,
+    "total": 6,
     "critique": 0,
-    "majeure": 1,
-    "mineure": 1,
+    "majeure": 4,
+    "mineure": 2,
     "axes": {
       "a11y": {
-        "grade": "B",
-        "penalty": 3,
+        "grade": "C",
+        "penalty": 7,
         "critique": 0,
-        "majeure": 1,
-        "mineure": 0
+        "majeure": 2,
+        "mineure": 1
       },
       "securite": {
-        "grade": "A",
-        "penalty": 0,
+        "grade": "C",
+        "penalty": 6,
         "critique": 0,
-        "majeure": 0,
+        "majeure": 2,
         "mineure": 0
       },
       "green": {
@@ -88,21 +88,111 @@
       "effort": "S"
     },
     {
+      "axis": "a11y",
+      "check_id": "a11y.rendu",
+      "severity": "majeure",
+      "file": "public/index.html",
+      "line": 68,
+      "evidence": "<img src=\"img/plan.svg\" width=\"480\" height=\"300\">",
+      "problem": "Sur mobile (390 px), le plan d'accès garde sa largeur fixe de 480 px et dépasse de l'écran : le bloc « Piscine » est coupé à droite et une barre de défilement horizontal apparaît, donc l'utilisateur doit faire défiler la page sur les côtés pour voir tout le plan",
+      "fix": "En CSS, ajouter `img { max-width: 100%; height: auto; }` (ou au moins `.plan`) pour que le plan se réduise à la largeur de l'écran",
+      "refs": [
+        "RGAA 3.2",
+        "RGAA 3.1",
+        "RGAA 10.11",
+        "WCAG 1.4.10",
+        "WCAG 2.5.8"
+      ],
+      "confidence": 1.0,
+      "source": "claude",
+      "status": "verified",
+      "id": "a11y.rendu-0001",
+      "effort": "S"
+    },
+    {
+      "axis": "a11y",
+      "check_id": "a11y.rendu",
+      "severity": "mineure",
+      "file": "public/index.html",
+      "line": 17,
+      "evidence": "<li><a href=\"#horaires\">Horaires</a></li>",
+      "problem": "Sur mobile, les quatre liens de navigation tiennent sur une seule ligne serrée, juste sous le logo, avec une zone cliquable d'environ 20 px de haut seulement : il est facile de toucher le mauvais lien",
+      "fix": "En CSS, donner aux liens de `.entete nav a` un `display:inline-block; min-height:44px; padding:10px 8px;` et prévoir un passage à la ligne (`flex-wrap: wrap; gap: 8px`) sur les petits écrans",
+      "refs": [
+        "RGAA 3.2",
+        "RGAA 3.1",
+        "RGAA 10.11",
+        "WCAG 1.4.10",
+        "WCAG 2.5.8"
+      ],
+      "confidence": 0.9,
+      "source": "claude",
+      "status": "verified",
+      "id": "a11y.rendu-0002",
+      "effort": "S"
+    },
+    {
       "axis": "green",
       "check_id": "green.requetes",
       "severity": "mineure",
       "file": "public/js/app.js",
       "line": 52,
       "evidence": "chargerCreneaux();",
-      "problem": "Après chaque réservation, toute la liste des créneaux est redemandée au serveur et reconstruite, alors que seul le nombre de places du créneau réservé a changé",
-      "fix": "Renvoyer dans la réponse du POST le créneau mis à jour (places_restantes) et ne modifier que l'élément `<li>` concerné, au lieu de rappeler chargerCreneaux()",
+      "problem": "Après chaque réservation, toute la liste des créneaux est redemandée et reconstruite, alors qu'un seul créneau a changé",
+      "fix": "Faire renvoyer le créneau modifié (places_restantes) par le POST de réservation et mettre à jour uniquement l'élément `<li>` concerné au lieu d'appeler chargerCreneaux()",
       "refs": [
         "RGESN"
+      ],
+      "confidence": 0.9,
+      "source": "claude",
+      "status": "verified",
+      "id": "green.requetes-0001",
+      "effort": "S"
+    },
+    {
+      "axis": "securite",
+      "check_id": "secu.controle_acces",
+      "severity": "majeure",
+      "file": "src/routes/auth.js",
+      "line": 20,
+      "evidence": "const jeton = jwt.sign({ id: nageur.id }, process.env.JWT_SECRET, { algorithm: \"HS256\", expiresIn: \"30d\" });",
+      "problem": "Le JWT de connexion reste valable 30 jours. Le middleware authentifier ne vérifie aucune liste de révocation ni aucune version de jeton : un jeton volé reste donc utilisable un mois, même après une déconnexion ou un changement de mot de passe.",
+      "fix": "Réduire la durée à 15 min ou 1 h avec expiresIn, et ajouter un mécanisme de révocation : une colonne version_jeton dans nageurs, incluse dans le payload et comparée dans authentifier, ou une table de jetons révoqués.",
+      "refs": [
+        "OWASP A01",
+        "OWASP A07",
+        "CWE-639",
+        "CWE-862",
+        "CWE-307",
+        "CWE-352"
       ],
       "confidence": 1.0,
       "source": "claude",
       "status": "verified",
-      "id": "green.requetes-0001",
+      "id": "secu.controle_acces-0001",
+      "effort": "S"
+    },
+    {
+      "axis": "securite",
+      "check_id": "secu.controle_acces",
+      "severity": "majeure",
+      "file": "src/routes/creneaux.js",
+      "line": 30,
+      "evidence": "db.prepare(\"INSERT INTO reservations (creneau_id, nageur_id) VALUES (?, ?)\").run(creneauId, nageurId);",
+      "problem": "Un nageur connecté peut appeler POST /:id/reservation plusieurs fois sur le même créneau. Il n'existe aucun contrôle d'unicité, ni dans le code ni dans le schéma (reservations n'a pas de UNIQUE(creneau_id, nageur_id)). Un seul compte peut donc réserver plusieurs fois et vider toutes les places d'un créneau.",
+      "fix": "Ajouter UNIQUE(creneau_id, nageur_id) à la table reservations. Dans la transaction, vérifier d'abord avec SELECT 1 FROM reservations WHERE creneau_id = ? AND nageur_id = ? et renvoyer une 409 si une réservation existe, avant de décrémenter places_restantes.",
+      "refs": [
+        "OWASP A01",
+        "OWASP A07",
+        "CWE-639",
+        "CWE-862",
+        "CWE-307",
+        "CWE-352"
+      ],
+      "confidence": 1.0,
+      "source": "claude",
+      "status": "verified",
+      "id": "secu.controle_acces-0002",
       "effort": "S"
     }
   ],

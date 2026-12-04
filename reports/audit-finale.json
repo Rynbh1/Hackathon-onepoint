@@ -1,34 +1,34 @@
 {
   "meta": {
     "repo": "audit-finale",
-    "run_id": "20261204-153501-audit-finale-union",
+    "run_id": "20261204-162104-audit-finale-union",
     "mode": "hybride",
     "sources": [
-      "20261204-153109-audit-finale-70c7",
-      "20261204-153221-audit-finale-b46f"
+      "20261204-161746-audit-finale-f519",
+      "20261204-161929-audit-finale-00b3"
     ]
   },
   "summary": {
     "grade": "E",
-    "penalty": 199,
-    "total": 60,
-    "critique": 9,
-    "majeure": 29,
-    "mineure": 22,
+    "penalty": 232,
+    "total": 70,
+    "critique": 10,
+    "majeure": 36,
+    "mineure": 24,
     "axes": {
       "a11y": {
         "grade": "E",
-        "penalty": 32,
+        "penalty": 39,
         "critique": 0,
-        "majeure": 10,
-        "mineure": 2
+        "majeure": 12,
+        "mineure": 3
       },
       "securite": {
         "grade": "E",
-        "penalty": 77,
-        "critique": 7,
-        "majeure": 2,
-        "mineure": 1
+        "penalty": 103,
+        "critique": 8,
+        "majeure": 7,
+        "mineure": 2
       },
       "green": {
         "grade": "D",
@@ -843,6 +843,26 @@
     },
     {
       "axis": "rgpd",
+      "check_id": "rgpd.donnees_vers_tiers",
+      "severity": "majeure",
+      "file": "routes/trajets.js",
+      "line": 9,
+      "evidence": "const { data } = await axios.get(process.env.GEOCODAGE_URL, {",
+      "problem": "Une donnée personnelle (`adresse`) est envoyée à un service externe : sous-traitance non encadrée (contrat art. 28, transfert hors UE possible), à mentionner dans la politique de confidentialité",
+      "fix": "Vérifier que le prestataire est sous contrat de sous-traitance et hébergé dans l'UE (ou couvert par une décision d'adéquation), n'envoyer que le minimum (ex. ville plutôt qu'adresse complète), mettre les résultats en cache et citer ce destinataire dans la politique de confidentialité",
+      "refs": [
+        "RGPD art. 28",
+        "RGPD art. 44",
+        "RGPD art. 5.1.c"
+      ],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "rgpd.donnees_vers_tiers-0001",
+      "effort": "S"
+    },
+    {
+      "axis": "rgpd",
       "check_id": "rgpd.information_absente",
       "severity": "majeure",
       "file": "views/index.ejs",
@@ -1018,7 +1038,7 @@
     {
       "axis": "securite",
       "check_id": "secu.alea_faible",
-      "severity": "mineure",
+      "severity": "majeure",
       "file": "routes/compte.js",
       "line": 22,
       "evidence": "const jeton = Math.random().toString(36).slice(2, 10);",
@@ -1073,14 +1093,80 @@
       "effort": "S"
     },
     {
+      "axis": "a11y",
+      "check_id": "a11y.rendu",
+      "severity": "majeure",
+      "file": "views/index.ejs",
+      "line": 19,
+      "evidence": "<p class=\"message-erreur\"></p>",
+      "problem": "Sur bureau comme sur mobile, l'erreur se voit seulement sous la forme d'une barre rouge vide sous le formulaire de recherche. Elle ne contient aucun texte, donc on ne la comprend que par sa couleur, et un utilisateur qui ne perçoit pas le rouge ne sait pas qu'il y a une erreur ni quoi corriger",
+      "fix": "Écrire le message dans le paragraphe, par exemple `<p class=\"message-erreur\" role=\"alert\">`Erreur : `<%= erreur %>``</p>`, et ajouter si besoin une icône ou le préfixe « Erreur : » en plus de la bordure rouge",
+      "refs": [
+        "RGAA 3.2",
+        "RGAA 3.1",
+        "RGAA 10.11",
+        "WCAG 1.4.10",
+        "WCAG 2.5.8"
+      ],
+      "confidence": 1.0,
+      "source": "claude",
+      "status": "verified",
+      "id": "a11y.rendu-0001",
+      "effort": "S"
+    },
+    {
+      "axis": "a11y",
+      "check_id": "a11y.rendu",
+      "severity": "mineure",
+      "file": "views/trajet.ejs",
+      "line": 16,
+      "evidence": "<iframe src=\"https://www.openstreetmap.org/export/embed.html?bbox=-1.66,48.10,-1.62,48.13\" width=\"100%\" height=\"300\"></iframe>",
+      "problem": "Sur mobile comme sur bureau, une barre de défilement horizontale apparaît. La carte est un peu plus large que l'écran : la bordure s'ajoute aux 100 %. Sur bureau, le texte d'attribution (« …et de l ») et les boutons de zoom sont coupés à droite, si bien qu'on doit faire défiler la page horizontalement",
+      "fix": "Supprimer l'attribut width et ajouter en CSS iframe { display:block; width:100%; max-width:100%; box-sizing:border-box; border:1px solid #888; }",
+      "refs": [
+        "RGAA 3.2",
+        "RGAA 3.1",
+        "RGAA 10.11",
+        "WCAG 1.4.10",
+        "WCAG 2.5.8"
+      ],
+      "confidence": 1.0,
+      "source": "claude",
+      "status": "verified",
+      "id": "a11y.rendu-0002",
+      "effort": "S"
+    },
+    {
+      "axis": "a11y",
+      "check_id": "a11y.rendu",
+      "severity": "majeure",
+      "file": "views/trajet.ejs",
+      "line": 10,
+      "evidence": "<span class=\"<%= i < trajet.places ? 'place libre' : 'place prise' %>\"></span>",
+      "problem": "Sur les deux captures, rien ne s'affiche après « Places : ». Les pastilles vides ne donnent l'état des places (libre ou prise) que par la couleur, vert #4caf50 ou rouge #e53935. Une personne qui ne distingue pas ces couleurs ne sait donc pas combien de places restent libres",
+      "fix": "Ajouter un texte dans chaque pastille, par exemple `<span class=\"place libre\">`Libre`</span>`, ou un libellé visible comme « 2 places libres sur 4 », et ne pas compter sur la couleur seule",
+      "refs": [
+        "RGAA 3.2",
+        "RGAA 3.1",
+        "RGAA 10.11",
+        "WCAG 1.4.10",
+        "WCAG 2.5.8"
+      ],
+      "confidence": 0.9,
+      "source": "claude",
+      "status": "verified",
+      "id": "a11y.rendu-0003",
+      "effort": "S"
+    },
+    {
       "axis": "green",
       "check_id": "green.requetes",
-      "severity": "majeure",
-      "file": "routes/trajets.js",
-      "line": 26,
-      "evidence": "trajet.position = await coordonnees(trajet.depart);",
-      "problem": "Un appel HTTP de géocodage part, l'un après l'autre, pour chaque trajet de la liste (N+1) : chaque affichage de la page d'accueil fait donc N allers-retours réseau, et les mêmes adresses sont géocodées à nouveau à chaque requête",
-      "fix": "Stocker latitude et longitude en base quand le trajet est créé, ou ajouter un cache en mémoire par adresse et ne géocoder qu'une fois chaque adresse distincte (Promise.all sur les adresses uniques)",
+      "severity": "mineure",
+      "file": "public/js/carte.js",
+      "line": 18,
+      "evidence": "fetch(\"/api/reserver/\" + id, { method: \"POST\" }).then(function () { location.reload(); });",
+      "problem": "Après chaque réservation, location.reload() recharge toute la page : le HTML et les ressources, la carte Leaflet et ses tuiles sont redemandés au serveur, alors qu'il suffirait de mettre à jour l'état des places",
+      "fix": "Faire renvoyer par /api/reserver/:id le nouveau nombre de places (JSON), puis mettre à jour uniquement les éléments .place dans le .then, au lieu d'appeler location.reload()",
       "refs": [
         "RGESN"
       ],
@@ -1093,12 +1179,12 @@
     {
       "axis": "green",
       "check_id": "green.requetes",
-      "severity": "mineure",
+      "severity": "majeure",
       "file": "routes/trajets.js",
-      "line": 17,
-      "evidence": "const sql = \"SELECT t.*, m.prenom, m.telephone, m.email, m.avatar FROM trajets t JOIN membres m ON m.id = t.conducteur_id \" +",
-      "problem": "La requête renvoie toutes les colonnes de trajets (t.*) et tous les trajets qui correspondent, sans LIMIT ni pagination (ligne 18 : seulement un ORDER BY). Le volume transféré et rendu grossit avec la table",
-      "fix": "Ne sélectionner que les colonnes affichées et ajouter « LIMIT ? OFFSET ? » avec des paramètres de pagination tirés de req.query",
+      "line": 26,
+      "evidence": "trajet.position = await coordonnees(trajet.depart);",
+      "problem": "Pour chaque trajet de la liste, la boucle fait un appel HTTP de géocodage l'un après l'autre (N+1). La même adresse de départ peut donc être géocodée plusieurs fois, à chaque chargement de la page",
+      "fix": "Stocker les coordonnées en base au moment où le trajet est créé, ou au minimum géocoder une seule fois chaque adresse distincte (Map de cache + Promise.all) avant de les associer aux trajets",
       "refs": [
         "RGESN"
       ],
@@ -1111,12 +1197,12 @@
     {
       "axis": "green",
       "check_id": "green.requetes",
-      "severity": "majeure",
+      "severity": "mineure",
       "file": "routes/trajets.js",
-      "line": 23,
-      "evidence": "liste = lignes.filter(function (trajet) { return eval(req.query.filtre); });",
-      "problem": "Le filtrage se fait en JavaScript après avoir chargé toutes les lignes depuis la base, alors qu'il pourrait réduire le résultat directement en SQL",
-      "fix": "Traduire les critères de filtre en clauses WHERE paramétrées dans la requête SQL au lieu de filtrer le tableau en mémoire",
+      "line": 17,
+      "evidence": "const sql = \"SELECT t.*, m.prenom, m.telephone, m.email, m.avatar FROM trajets t JOIN membres m ON m.id = t.conducteur_id \" +",
+      "problem": "La requête renvoie toutes les colonnes de trajets (t.*) pour toutes les lignes correspondantes, sans LIMIT ni pagination. Le coût de la page et de la boucle de géocodage augmente donc avec la taille de la table",
+      "fix": "Ne sélectionner que les colonnes affichées et ajouter une pagination : ajouter « LIMIT ? OFFSET ? » à la fin de la requête, en paramètres liés",
       "refs": [
         "RGESN"
       ],
@@ -1129,57 +1215,198 @@
     {
       "axis": "green",
       "check_id": "green.requetes",
-      "severity": "mineure",
+      "severity": "majeure",
       "file": "routes/trajets.js",
-      "line": 38,
-      "evidence": "db.all(\"SELECT * FROM commentaires WHERE trajet_id = ?\", [trajet.id], function (err2, commentaires) {",
-      "problem": "La requête fait un SELECT * et renvoie tous les commentaires du trajet, sans LIMIT ni pagination",
-      "fix": "Ne sélectionner que les colonnes affichées (auteur, texte, date) et ajouter `ORDER BY ... LIMIT ? OFFSET ?`",
+      "line": 23,
+      "evidence": "liste = lignes.filter(function (trajet) { return eval(req.query.filtre); });",
+      "problem": "Toutes les lignes sont chargées depuis la base puis filtrées en JavaScript, alors que le filtre pourrait être appliqué en SQL pour ne transférer que les lignes utiles",
+      "fix": "Traduire les critères de filtre autorisés en conditions WHERE paramétrées dans la requête SQL plutôt que de filtrer le tableau en mémoire",
       "refs": [
         "RGESN"
       ],
-      "confidence": 0.95,
+      "confidence": 1.0,
       "source": "claude",
       "status": "verified",
       "id": "green.requetes-0004",
       "effort": "S"
     },
     {
-      "axis": "rgpd",
-      "check_id": "rgpd.donnees_vers_tiers",
-      "severity": "majeure",
-      "file": "routes/trajets.js",
-      "line": 9,
-      "evidence": "const { data } = await axios.get(process.env.GEOCODAGE_URL, {",
-      "problem": "Une donnée personnelle (`adresse`) est envoyée à un service externe : sous-traitance non encadrée (contrat art. 28, transfert hors UE possible), à mentionner dans la politique de confidentialité",
-      "fix": "Vérifier que le prestataire est sous contrat de sous-traitance et hébergé dans l'UE (ou couvert par une décision d'adéquation), n'envoyer que le minimum (ex. ville plutôt qu'adresse complète), mettre les résultats en cache et citer ce destinataire dans la politique de confidentialité",
-      "refs": [
-        "RGPD art. 28",
-        "RGPD art. 44",
-        "RGPD art. 5.1.c"
-      ],
-      "confidence": 0.9,
-      "source": "static",
-      "status": "verified",
-      "id": "rgpd.donnees_vers_tiers-0001",
-      "effort": "S"
-    },
-    {
       "axis": "green",
       "check_id": "green.requetes",
       "severity": "mineure",
-      "file": "public/js/carte.js",
-      "line": 18,
-      "evidence": "fetch(\"/api/reserver/\" + id, { method: \"POST\" }).then(function () { location.reload(); });",
-      "problem": "Après chaque réservation, location.reload() recharge toute la page : le HTML, les scripts, les tuiles de carte et l'état des places sont tous redemandés alors que la réponse du POST suffirait à mettre la vue à jour",
-      "fix": "Faire renvoyer par /api/reserver/:id le nouveau nombre de places en JSON, puis mettre à jour uniquement les éléments .place dans le DOM sans appeler location.reload()",
+      "file": "routes/trajets.js",
+      "line": 38,
+      "evidence": "db.all(\"SELECT * FROM commentaires WHERE trajet_id = ?\", [trajet.id], function (err2, commentaires) {",
+      "problem": "Tous les commentaires d'un trajet sont chargés avec toutes leurs colonnes (SELECT *), sans LIMIT ni pagination",
+      "fix": "Sélectionner seulement les colonnes affichées (auteur, texte, date), puis ajouter un ORDER BY et un LIMIT/OFFSET",
       "refs": [
         "RGESN"
       ],
-      "confidence": 0.9,
+      "confidence": 0.95,
       "source": "claude",
       "status": "verified",
       "id": "green.requetes-0005",
+      "effort": "S"
+    },
+    {
+      "axis": "securite",
+      "check_id": "secu.controle_acces",
+      "severity": "critique",
+      "file": "routes/compte.js",
+      "line": 29,
+      "evidence": "db.run(\"UPDATE membres SET prenom = ?, telephone = ? WHERE id = ?\",",
+      "problem": "Tout membre connecté peut modifier le prénom et le téléphone de n'importe quel autre membre : il lui suffit de changer l'id dans l'URL, car req.params.id n'est jamais comparé à req.session.membre.id.",
+      "fix": "Utiliser req.session.membre.id dans la clause WHERE à la place de req.params.id, ou renvoyer 403 si Number(req.params.id) !== req.session.membre.id.",
+      "refs": [
+        "OWASP A01",
+        "OWASP A07",
+        "CWE-639",
+        "CWE-862",
+        "CWE-307",
+        "CWE-352"
+      ],
+      "confidence": 1.0,
+      "source": "claude",
+      "status": "verified",
+      "id": "secu.controle_acces-0001",
+      "effort": "S"
+    },
+    {
+      "axis": "securite",
+      "check_id": "secu.controle_acces",
+      "severity": "majeure",
+      "file": "routes/compte.js",
+      "line": 11,
+      "evidence": "router.post(\"/connexion\", function (req, res, next) {",
+      "problem": "Un attaquant peut tenter des mots de passe sans limite sur n'importe quel email, car la route de connexion n'a aucune limitation du nombre d'essais.",
+      "fix": "Ajouter un limiteur sur cette route, par exemple express-rate-limit (5 essais par 15 min par IP et par email), ou un verrouillage temporaire du compte après plusieurs échecs.",
+      "refs": [
+        "OWASP A01",
+        "OWASP A07",
+        "CWE-639",
+        "CWE-862",
+        "CWE-307",
+        "CWE-352"
+      ],
+      "confidence": 1.0,
+      "source": "claude",
+      "status": "verified",
+      "id": "secu.controle_acces-0002",
+      "effort": "S"
+    },
+    {
+      "axis": "securite",
+      "check_id": "secu.controle_acces",
+      "severity": "majeure",
+      "file": "routes/compte.js",
+      "line": 21,
+      "evidence": "router.post(\"/mot-de-passe-oublie\", function (req, res) {",
+      "problem": "N'importe qui peut déclencher des demandes de réinitialisation sans limite : il peut inonder les boîtes mail et régénérer les jetons en boucle, car aucune limitation n'existe sur cette route.",
+      "fix": "Appliquer un rate-limit (par IP et par email) sur /mot-de-passe-oublie, par exemple avec express-rate-limit.",
+      "refs": [
+        "OWASP A01",
+        "OWASP A07",
+        "CWE-639",
+        "CWE-862",
+        "CWE-307",
+        "CWE-352"
+      ],
+      "confidence": 1.0,
+      "source": "claude",
+      "status": "verified",
+      "id": "secu.controle_acces-0003",
+      "effort": "S"
+    },
+    {
+      "axis": "securite",
+      "check_id": "secu.controle_acces",
+      "severity": "mineure",
+      "file": "routes/compte.js",
+      "line": 23,
+      "evidence": "db.run(\"UPDATE membres SET jeton_reinit = ? WHERE email = ?\", [jeton, req.body.email]);",
+      "problem": "Le jeton de réinitialisation est stocké en clair et sans date d'expiration : quiconque lit la base peut réinitialiser le mot de passe d'un compte, et le jeton reste valable indéfiniment.",
+      "fix": "Stocker un hash SHA-256 du jeton dans jeton_reinit, ajouter une colonne jeton_expire (maintenant + 30 min) et la vérifier puis vider le jeton lors de son utilisation.",
+      "refs": [
+        "OWASP A01",
+        "OWASP A07",
+        "CWE-639",
+        "CWE-862",
+        "CWE-307",
+        "CWE-352"
+      ],
+      "confidence": 1.0,
+      "source": "claude",
+      "status": "verified",
+      "id": "secu.controle_acces-0004",
+      "effort": "S"
+    },
+    {
+      "axis": "securite",
+      "check_id": "secu.controle_acces",
+      "severity": "mineure",
+      "file": "routes/compte.js",
+      "line": 16,
+      "evidence": "req.session.membre = membre;",
+      "problem": "La session stocke toute la ligne membres (SELECT *), y compris mot_de_passe (le hash) et jeton_reinit. Ces secrets sont donc dans le store de session et exposés via res.locals.membre aux vues.",
+      "fix": "Ne stocker que les champs utiles : req.session.membre = { id: membre.id, prenom: membre.prenom, email: membre.email }.",
+      "refs": [
+        "OWASP A01",
+        "OWASP A07",
+        "CWE-639",
+        "CWE-862",
+        "CWE-307",
+        "CWE-352"
+      ],
+      "confidence": 1.0,
+      "source": "claude",
+      "status": "verified",
+      "id": "secu.controle_acces-0005",
+      "effort": "S"
+    },
+    {
+      "axis": "securite",
+      "check_id": "secu.controle_acces",
+      "severity": "majeure",
+      "file": "routes/compte.js",
+      "line": 27,
+      "evidence": "router.post(\"/:id/profil\", function (req, res, next) {",
+      "problem": "L'authentification repose sur un cookie de session et aucune protection CSRF n'existe : un site tiers peut faire soumettre ce formulaire POST par le navigateur d'une victime connectée et modifier un profil.",
+      "fix": "Ajouter un middleware CSRF (jeton synchronisé, par exemple csrf-sync ou csurf) sur les routes POST, avec le jeton inséré dans chaque formulaire et vérifié côté serveur.",
+      "refs": [
+        "OWASP A01",
+        "OWASP A07",
+        "CWE-639",
+        "CWE-862",
+        "CWE-307",
+        "CWE-352"
+      ],
+      "confidence": 1.0,
+      "source": "claude",
+      "status": "verified",
+      "id": "secu.controle_acces-0006",
+      "effort": "S"
+    },
+    {
+      "axis": "securite",
+      "check_id": "secu.controle_acces",
+      "severity": "majeure",
+      "file": "routes/trajets.js",
+      "line": 44,
+      "evidence": "router.post(\"/trajet/:id/commentaire\", function (req, res) {",
+      "problem": "N'importe quel visiteur anonyme peut publier des commentaires, et sous le nom d'auteur de son choix (req.body.auteur), car la route ne vérifie aucune session.",
+      "fix": "Exiger req.session.membre (sinon 401 ou redirection) et utiliser req.session.membre.id ou req.session.membre.prenom comme auteur au lieu de req.body.auteur.",
+      "refs": [
+        "OWASP A01",
+        "OWASP A07",
+        "CWE-639",
+        "CWE-862",
+        "CWE-307",
+        "CWE-352"
+      ],
+      "confidence": 1.0,
+      "source": "claude",
+      "status": "verified",
+      "id": "secu.controle_acces-0007",
       "effort": "S"
     }
   ],

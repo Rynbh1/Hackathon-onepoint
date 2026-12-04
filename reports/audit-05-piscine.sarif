@@ -26,13 +26,34 @@
               }
             },
             {
+              "id": "a11y.rendu",
+              "name": "a11y_rendu",
+              "shortDescription": {
+                "text": "Sur mobile (390 px), le plan d'accès garde sa largeur fixe de 480 px et dépasse de l'écran : le bloc « Piscine » est coupé à droite et une barre de défilement horizontal apparaît, donc l'utilisateur doit faire défiler la page sur les côtés pour voir tout le plan"
+              },
+              "help": {
+                "text": "En CSS, ajouter `img { max-width: 100%; height: auto; }` (ou au moins `.plan`) pour que le plan se réduise à la largeur de l'écran"
+              },
+              "properties": {
+                "tags": [
+                  "Accessibilité",
+                  "RGAA 3.2",
+                  "RGAA 3.1",
+                  "RGAA 10.11",
+                  "WCAG 1.4.10",
+                  "WCAG 2.5.8"
+                ],
+                "security-severity": "6.0"
+              }
+            },
+            {
               "id": "green.requetes",
               "name": "green_requetes",
               "shortDescription": {
-                "text": "Après chaque réservation, toute la liste des créneaux est redemandée au serveur et reconstruite, alors que seul le nombre de places du créneau réservé a changé"
+                "text": "Après chaque réservation, toute la liste des créneaux est redemandée et reconstruite, alors qu'un seul créneau a changé"
               },
               "help": {
-                "text": "Renvoyer dans la réponse du POST le créneau mis à jour (places_restantes) et ne modifier que l'élément `<li>` concerné, au lieu de rappeler chargerCreneaux()"
+                "text": "Faire renvoyer le créneau modifié (places_restantes) par le POST de réservation et mettre à jour uniquement l'élément `<li>` concerné au lieu d'appeler chargerCreneaux()"
               },
               "properties": {
                 "tags": [
@@ -41,12 +62,34 @@
                 ],
                 "security-severity": "3.0"
               }
+            },
+            {
+              "id": "secu.controle_acces",
+              "name": "secu_controle_acces",
+              "shortDescription": {
+                "text": "Le JWT de connexion reste valable 30 jours. Le middleware authentifier ne vérifie aucune liste de révocation ni aucune version de jeton : un jeton volé reste donc utilisable un mois, même après une déconnexion ou un changement de mot de passe."
+              },
+              "help": {
+                "text": "Réduire la durée à 15 min ou 1 h avec expiresIn, et ajouter un mécanisme de révocation : une colonne version_jeton dans nageurs, incluse dans le payload et comparée dans authentifier, ou une table de jetons révoqués."
+              },
+              "properties": {
+                "tags": [
+                  "Sécurité",
+                  "OWASP A01",
+                  "OWASP A07",
+                  "CWE-639",
+                  "CWE-862",
+                  "CWE-307",
+                  "CWE-352"
+                ],
+                "security-severity": "6.0"
+              }
             }
           ]
         }
       },
       "automationDetails": {
-        "id": "20261204-153425-audit-05-piscine-union"
+        "id": "20261204-162228-audit-05-piscine-union"
       },
       "results": [
         {
@@ -88,11 +131,93 @@
           }
         },
         {
-          "ruleId": "green.requetes",
+          "ruleId": "a11y.rendu",
+          "ruleIndex": 1,
+          "level": "warning",
+          "message": {
+            "text": "Sur mobile (390 px), le plan d'accès garde sa largeur fixe de 480 px et dépasse de l'écran : le bloc « Piscine » est coupé à droite et une barre de défilement horizontal apparaît, donc l'utilisateur doit faire défiler la page sur les côtés pour voir tout le plan Correction : En CSS, ajouter `img { max-width: 100%; height: auto; }` (ou au moins `.plan`) pour que le plan se réduise à la largeur de l'écran"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "public/index.html",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 68,
+                  "snippet": {
+                    "text": "<img src=\"img/plan.svg\" width=\"480\" height=\"300\">"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "a11y.rendu:public/index.html:<img src=\"img/plan.svg\" width=\"480\" height=\"300\">"
+          },
+          "properties": {
+            "axis": "a11y",
+            "severity": "majeure",
+            "confidence": 1.0,
+            "source": "claude",
+            "effort": "S",
+            "refs": [
+              "RGAA 3.2",
+              "RGAA 3.1",
+              "RGAA 10.11",
+              "WCAG 1.4.10",
+              "WCAG 2.5.8"
+            ]
+          }
+        },
+        {
+          "ruleId": "a11y.rendu",
           "ruleIndex": 1,
           "level": "note",
           "message": {
-            "text": "Après chaque réservation, toute la liste des créneaux est redemandée au serveur et reconstruite, alors que seul le nombre de places du créneau réservé a changé Correction : Renvoyer dans la réponse du POST le créneau mis à jour (places_restantes) et ne modifier que l'élément `<li>` concerné, au lieu de rappeler chargerCreneaux()"
+            "text": "Sur mobile, les quatre liens de navigation tiennent sur une seule ligne serrée, juste sous le logo, avec une zone cliquable d'environ 20 px de haut seulement : il est facile de toucher le mauvais lien Correction : En CSS, donner aux liens de `.entete nav a` un `display:inline-block; min-height:44px; padding:10px 8px;` et prévoir un passage à la ligne (`flex-wrap: wrap; gap: 8px`) sur les petits écrans"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "public/index.html",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 17,
+                  "snippet": {
+                    "text": "<li><a href=\"#horaires\">Horaires</a></li>"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "a11y.rendu:public/index.html:<li><a href=\"#horaires\">Horaires</a></li>"
+          },
+          "properties": {
+            "axis": "a11y",
+            "severity": "mineure",
+            "confidence": 0.9,
+            "source": "claude",
+            "effort": "S",
+            "refs": [
+              "RGAA 3.2",
+              "RGAA 3.1",
+              "RGAA 10.11",
+              "WCAG 1.4.10",
+              "WCAG 2.5.8"
+            ]
+          }
+        },
+        {
+          "ruleId": "green.requetes",
+          "ruleIndex": 2,
+          "level": "note",
+          "message": {
+            "text": "Après chaque réservation, toute la liste des créneaux est redemandée et reconstruite, alors qu'un seul créneau a changé Correction : Faire renvoyer le créneau modifié (places_restantes) par le POST de réservation et mettre à jour uniquement l'élément `<li>` concerné au lieu d'appeler chargerCreneaux()"
           },
           "locations": [
             {
@@ -116,11 +241,95 @@
           "properties": {
             "axis": "green",
             "severity": "mineure",
-            "confidence": 1.0,
+            "confidence": 0.9,
             "source": "claude",
             "effort": "S",
             "refs": [
               "RGESN"
+            ]
+          }
+        },
+        {
+          "ruleId": "secu.controle_acces",
+          "ruleIndex": 3,
+          "level": "warning",
+          "message": {
+            "text": "Le JWT de connexion reste valable 30 jours. Le middleware authentifier ne vérifie aucune liste de révocation ni aucune version de jeton : un jeton volé reste donc utilisable un mois, même après une déconnexion ou un changement de mot de passe. Correction : Réduire la durée à 15 min ou 1 h avec expiresIn, et ajouter un mécanisme de révocation : une colonne version_jeton dans nageurs, incluse dans le payload et comparée dans authentifier, ou une table de jetons révoqués."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/routes/auth.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 20,
+                  "snippet": {
+                    "text": "const jeton = jwt.sign({ id: nageur.id }, process.env.JWT_SECRET, { algorithm: \"HS256\", expiresIn: \"30d\" });"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "secu.controle_acces:src/routes/auth.js:const jeton = jwt.sign({ id: nageur.id }, process.env.JWT_SECRET, { algorithm: \"HS256\", expiresIn: \"30d\" });"
+          },
+          "properties": {
+            "axis": "securite",
+            "severity": "majeure",
+            "confidence": 1.0,
+            "source": "claude",
+            "effort": "S",
+            "refs": [
+              "OWASP A01",
+              "OWASP A07",
+              "CWE-639",
+              "CWE-862",
+              "CWE-307",
+              "CWE-352"
+            ]
+          }
+        },
+        {
+          "ruleId": "secu.controle_acces",
+          "ruleIndex": 3,
+          "level": "warning",
+          "message": {
+            "text": "Un nageur connecté peut appeler POST /:id/reservation plusieurs fois sur le même créneau. Il n'existe aucun contrôle d'unicité, ni dans le code ni dans le schéma (reservations n'a pas de UNIQUE(creneau_id, nageur_id)). Un seul compte peut donc réserver plusieurs fois et vider toutes les places d'un créneau. Correction : Ajouter UNIQUE(creneau_id, nageur_id) à la table reservations. Dans la transaction, vérifier d'abord avec SELECT 1 FROM reservations WHERE creneau_id = ? AND nageur_id = ? et renvoyer une 409 si une réservation existe, avant de décrémenter places_restantes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/routes/creneaux.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 30,
+                  "snippet": {
+                    "text": "db.prepare(\"INSERT INTO reservations (creneau_id, nageur_id) VALUES (?, ?)\").run(creneauId, nageurId);"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "secu.controle_acces:src/routes/creneaux.js:db.prepare(\"INSERT INTO reservations (creneau_id, nageur_id) VALUES (?, ?)\").run(creneauId, nageurId);"
+          },
+          "properties": {
+            "axis": "securite",
+            "severity": "majeure",
+            "confidence": 1.0,
+            "source": "claude",
+            "effort": "S",
+            "refs": [
+              "OWASP A01",
+              "OWASP A07",
+              "CWE-639",
+              "CWE-862",
+              "CWE-307",
+              "CWE-352"
             ]
           }
         }

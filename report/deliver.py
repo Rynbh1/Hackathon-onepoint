@@ -29,7 +29,8 @@ def main(argv=None) -> None:
 
     for name in a.repos:
         repo = ROOT.parent / name
-        dirs = [audit.main([str(repo), *mode]) for _ in range(a.runs)]
+        # runs suivants sans mémoire : sinon ils relisent les réponses LLM du premier et l'union n'apporte rien
+        dirs = [audit.main([str(repo), *mode, *(["--no-memory"] if i else [])]) for i in range(a.runs)]
         out = ROOT / "reports" / f"{name}.md"
         union.main([*map(str, dirs), "--repo", str(repo), "--out", str(out)])
 

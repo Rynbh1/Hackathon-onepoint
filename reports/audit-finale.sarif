@@ -497,6 +497,25 @@
               }
             },
             {
+              "id": "rgpd.donnees_vers_tiers",
+              "name": "rgpd_donnees_vers_tiers",
+              "shortDescription": {
+                "text": "Une donnée personnelle (`adresse`) est envoyée à un service externe : sous-traitance non encadrée (contrat art. 28, transfert hors UE possible), à mentionner dans la politique de confidentialité"
+              },
+              "help": {
+                "text": "Vérifier que le prestataire est sous contrat de sous-traitance et hébergé dans l'UE (ou couvert par une décision d'adéquation), n'envoyer que le minimum (ex. ville plutôt qu'adresse complète), mettre les résultats en cache et citer ce destinataire dans la politique de confidentialité"
+              },
+              "properties": {
+                "tags": [
+                  "Vie privée / RGPD",
+                  "RGPD art. 28",
+                  "RGPD art. 44",
+                  "RGPD art. 5.1.c"
+                ],
+                "security-severity": "6.0"
+              }
+            },
+            {
               "id": "rgpd.information_absente",
               "name": "rgpd_information_absente",
               "shortDescription": {
@@ -676,7 +695,7 @@
                   "CWE-338",
                   "OWASP A02"
                 ],
-                "security-severity": "3.0"
+                "security-severity": "6.0"
               }
             },
             {
@@ -716,46 +735,70 @@
               }
             },
             {
+              "id": "a11y.rendu",
+              "name": "a11y_rendu",
+              "shortDescription": {
+                "text": "Sur bureau comme sur mobile, l'erreur se voit seulement sous la forme d'une barre rouge vide sous le formulaire de recherche. Elle ne contient aucun texte, donc on ne la comprend que par sa couleur, et un utilisateur qui ne perçoit pas le rouge ne sait pas qu'il y a une erreur ni quoi corriger"
+              },
+              "help": {
+                "text": "Écrire le message dans le paragraphe, par exemple `<p class=\"message-erreur\" role=\"alert\">`Erreur : `<%= erreur %>``</p>`, et ajouter si besoin une icône ou le préfixe « Erreur : » en plus de la bordure rouge"
+              },
+              "properties": {
+                "tags": [
+                  "Accessibilité",
+                  "RGAA 3.2",
+                  "RGAA 3.1",
+                  "RGAA 10.11",
+                  "WCAG 1.4.10",
+                  "WCAG 2.5.8"
+                ],
+                "security-severity": "6.0"
+              }
+            },
+            {
               "id": "green.requetes",
               "name": "green_requetes",
               "shortDescription": {
-                "text": "Un appel HTTP de géocodage part, l'un après l'autre, pour chaque trajet de la liste (N+1) : chaque affichage de la page d'accueil fait donc N allers-retours réseau, et les mêmes adresses sont géocodées à nouveau à chaque requête"
+                "text": "Après chaque réservation, location.reload() recharge toute la page : le HTML et les ressources, la carte Leaflet et ses tuiles sont redemandés au serveur, alors qu'il suffirait de mettre à jour l'état des places"
               },
               "help": {
-                "text": "Stocker latitude et longitude en base quand le trajet est créé, ou ajouter un cache en mémoire par adresse et ne géocoder qu'une fois chaque adresse distincte (Promise.all sur les adresses uniques)"
+                "text": "Faire renvoyer par /api/reserver/:id le nouveau nombre de places (JSON), puis mettre à jour uniquement les éléments .place dans le .then, au lieu d'appeler location.reload()"
               },
               "properties": {
                 "tags": [
                   "Green IT",
                   "RGESN"
                 ],
-                "security-severity": "6.0"
+                "security-severity": "3.0"
               }
             },
             {
-              "id": "rgpd.donnees_vers_tiers",
-              "name": "rgpd_donnees_vers_tiers",
+              "id": "secu.controle_acces",
+              "name": "secu_controle_acces",
               "shortDescription": {
-                "text": "Une donnée personnelle (`adresse`) est envoyée à un service externe : sous-traitance non encadrée (contrat art. 28, transfert hors UE possible), à mentionner dans la politique de confidentialité"
+                "text": "Tout membre connecté peut modifier le prénom et le téléphone de n'importe quel autre membre : il lui suffit de changer l'id dans l'URL, car req.params.id n'est jamais comparé à req.session.membre.id."
               },
               "help": {
-                "text": "Vérifier que le prestataire est sous contrat de sous-traitance et hébergé dans l'UE (ou couvert par une décision d'adéquation), n'envoyer que le minimum (ex. ville plutôt qu'adresse complète), mettre les résultats en cache et citer ce destinataire dans la politique de confidentialité"
+                "text": "Utiliser req.session.membre.id dans la clause WHERE à la place de req.params.id, ou renvoyer 403 si Number(req.params.id) !== req.session.membre.id."
               },
               "properties": {
                 "tags": [
-                  "Vie privée / RGPD",
-                  "RGPD art. 28",
-                  "RGPD art. 44",
-                  "RGPD art. 5.1.c"
+                  "Sécurité",
+                  "OWASP A01",
+                  "OWASP A07",
+                  "CWE-639",
+                  "CWE-862",
+                  "CWE-307",
+                  "CWE-352"
                 ],
-                "security-severity": "6.0"
+                "security-severity": "9.0"
               }
             }
           ]
         }
       },
       "automationDetails": {
-        "id": "20261204-153501-audit-finale-union"
+        "id": "20261204-162104-audit-finale-union"
       },
       "results": [
         {
@@ -2306,8 +2349,47 @@
           }
         },
         {
-          "ruleId": "rgpd.information_absente",
+          "ruleId": "rgpd.donnees_vers_tiers",
           "ruleIndex": 28,
+          "level": "warning",
+          "message": {
+            "text": "Une donnée personnelle (`adresse`) est envoyée à un service externe : sous-traitance non encadrée (contrat art. 28, transfert hors UE possible), à mentionner dans la politique de confidentialité Correction : Vérifier que le prestataire est sous contrat de sous-traitance et hébergé dans l'UE (ou couvert par une décision d'adéquation), n'envoyer que le minimum (ex. ville plutôt qu'adresse complète), mettre les résultats en cache et citer ce destinataire dans la politique de confidentialité"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "routes/trajets.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 9,
+                  "snippet": {
+                    "text": "const { data } = await axios.get(process.env.GEOCODAGE_URL, {"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "rgpd.donnees_vers_tiers:routes/trajets.js:const { data } = await axios.get(process.env.GEOCODAGE_URL, {"
+          },
+          "properties": {
+            "axis": "rgpd",
+            "severity": "majeure",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "S",
+            "refs": [
+              "RGPD art. 28",
+              "RGPD art. 44",
+              "RGPD art. 5.1.c"
+            ]
+          }
+        },
+        {
+          "ruleId": "rgpd.information_absente",
+          "ruleIndex": 29,
           "level": "warning",
           "message": {
             "text": "Le site collecte des données personnelles (e-mail, téléphone, identité…) mais ne contient ni politique de confidentialité ni mentions légales : les personnes ne sont pas informées de la finalité, de la durée de conservation ni de leurs droits Correction : Ajouter une page « Données personnelles » liée depuis chaque formulaire et le pied de page : responsable du traitement, finalité, base légale, destinataires, durée de conservation, droits (accès, rectification, effacement) et contact ; ajouter une phrase d'information sous le formulaire"
@@ -2346,7 +2428,7 @@
         },
         {
           "ruleId": "rgpd.effacement_impossible",
-          "ruleIndex": 29,
+          "ruleIndex": 30,
           "level": "warning",
           "message": {
             "text": "La table `membres` stocke des personnes (e-mail…) mais aucun code ne permet de supprimer un compte ni de purger les données, et aucune durée de conservation n'est documentée : droit à l'effacement et limitation de la conservation non respectés Correction : Ajouter une route authentifiée de suppression de compte (`DELETE FROM membres WHERE id = ?` et les données liées, ou anonymisation) et une purge planifiée des comptes inactifs ; documenter la durée de conservation dans la politique de confidentialité"
@@ -2384,7 +2466,7 @@
         },
         {
           "ruleId": "secu.helmet_absent",
-          "ruleIndex": 30,
+          "ruleIndex": 31,
           "level": "warning",
           "message": {
             "text": "Application Express sans helmet : en-têtes de sécurité absents (CSP, X-Frame-Options, HSTS, nosniff) et X-Powered-By exposé Correction : npm i helmet, puis `app.use(helmet())` juste après la création de l'application"
@@ -2422,7 +2504,7 @@
         },
         {
           "ruleId": "secu.cookie_session",
-          "ruleIndex": 31,
+          "ruleIndex": 32,
           "level": "warning",
           "message": {
             "text": "Cookie sans HttpOnly : un script injecté (XSS) peut lire et voler le cookie de session Correction : Mettre `httpOnly: true` (valeur par défaut d'express-session : supprimer la ligne)"
@@ -2461,7 +2543,7 @@
         },
         {
           "ruleId": "secu.static_racine",
-          "ruleIndex": 32,
+          "ruleIndex": 33,
           "level": "error",
           "message": {
             "text": "express.static sert la racine du projet : .env, base SQLite, code serveur et package.json sont téléchargeables Correction : Servir uniquement le dossier public : `app.use(express.static(path.join(__dirname, 'public')))`"
@@ -2499,7 +2581,7 @@
         },
         {
           "ruleId": "secu.injection_sql",
-          "ruleIndex": 33,
+          "ruleIndex": 34,
           "level": "error",
           "message": {
             "text": "Requête SQL construite par concaténation de `ville` (donnée de la requête HTTP) : injection SQL possible Correction : Utiliser une requête paramétrée : placeholder `?` dans le SQL et la valeur dans le tableau de paramètres (pour LIKE : `LIKE ?` avec `'%' + valeur + '%'` en paramètre)"
@@ -2537,7 +2619,7 @@
         },
         {
           "ruleId": "secu.eval",
-          "ruleIndex": 34,
+          "ruleIndex": 35,
           "level": "error",
           "message": {
             "text": "eval() exécute du code fourni par l'utilisateur : exécution de code arbitraire sur le serveur Correction : Supprimer eval : remplacer par JSON.parse, une table de fonctions autorisées ou des filtres explicites (ex. comparer des champs connus)"
@@ -2575,7 +2657,7 @@
         },
         {
           "ruleId": "secu.xss_ejs",
-          "ruleIndex": 35,
+          "ruleIndex": 36,
           "level": "error",
           "message": {
             "text": "`<%- c.texte %>` affiche la valeur sans échappement HTML : XSS stockée/réfléchie si elle vient d'un utilisateur Correction : Remplacer par `<%= c.texte %>` (échappé) ; si du HTML est voulu, le nettoyer avant avec DOMPurify/sanitize-html"
@@ -2613,7 +2695,7 @@
         },
         {
           "ruleId": "secu.hash_faible",
-          "ruleIndex": 36,
+          "ruleIndex": 37,
           "level": "error",
           "message": {
             "text": "Mots de passe hachés en SHA1 sans sel : cassables en quelques secondes (tables arc-en-ciel, GPU) Correction : Utiliser bcrypt (`await bcrypt.hash(mdp, 12)` / `bcrypt.compare`) ou argon2id ; migrer les hash existants à la prochaine connexion"
@@ -2652,8 +2734,8 @@
         },
         {
           "ruleId": "secu.alea_faible",
-          "ruleIndex": 37,
-          "level": "note",
+          "ruleIndex": 38,
+          "level": "warning",
           "message": {
             "text": "Jeton de sécurité généré avec Math.random() : valeur prédictible, un attaquant peut deviner le jeton (réinitialisation de mot de passe…) Correction : Utiliser `crypto.randomBytes(32).toString('hex')` ou `crypto.randomUUID()`, et stocker le jeton haché avec une expiration"
           },
@@ -2678,7 +2760,7 @@
           },
           "properties": {
             "axis": "securite",
-            "severity": "mineure",
+            "severity": "majeure",
             "confidence": 1.0,
             "source": "static",
             "effort": "S",
@@ -2690,7 +2772,7 @@
         },
         {
           "ruleId": "secu.env_commite",
-          "ruleIndex": 38,
+          "ruleIndex": 39,
           "level": "error",
           "message": {
             "text": "Fichier .env versionné : ses secrets (SESSION_SECRET, GEOCODAGE_CLE) sont lisibles par toute personne ayant accès au dépôt et à son historique Correction : Retirer le fichier (git rm --cached), ajouter `.env` au .gitignore, fournir un .env.example sans valeurs et révoquer/régénérer chaque secret exposé"
@@ -2722,7 +2804,7 @@
         },
         {
           "ruleId": "secu.secret_en_dur",
-          "ruleIndex": 39,
+          "ruleIndex": 40,
           "level": "error",
           "message": {
             "text": "Valeur de repli en dur pour SESSION_SECRET : si la variable manque, le secret publié dans le code est utilisé (jetons/sessions forgeables, accès aux services) Correction : Lire la valeur depuis une variable d'environnement sans valeur par défaut (arrêter l'application si elle manque), puis révoquer et régénérer le secret exposé"
@@ -2759,11 +2841,171 @@
           }
         },
         {
-          "ruleId": "green.requetes",
-          "ruleIndex": 40,
+          "ruleId": "a11y.rendu",
+          "ruleIndex": 41,
           "level": "warning",
           "message": {
-            "text": "Un appel HTTP de géocodage part, l'un après l'autre, pour chaque trajet de la liste (N+1) : chaque affichage de la page d'accueil fait donc N allers-retours réseau, et les mêmes adresses sont géocodées à nouveau à chaque requête Correction : Stocker latitude et longitude en base quand le trajet est créé, ou ajouter un cache en mémoire par adresse et ne géocoder qu'une fois chaque adresse distincte (Promise.all sur les adresses uniques)"
+            "text": "Sur bureau comme sur mobile, l'erreur se voit seulement sous la forme d'une barre rouge vide sous le formulaire de recherche. Elle ne contient aucun texte, donc on ne la comprend que par sa couleur, et un utilisateur qui ne perçoit pas le rouge ne sait pas qu'il y a une erreur ni quoi corriger Correction : Écrire le message dans le paragraphe, par exemple `<p class=\"message-erreur\" role=\"alert\">`Erreur : `<%= erreur %>``</p>`, et ajouter si besoin une icône ou le préfixe « Erreur : » en plus de la bordure rouge"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "views/index.ejs",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 19,
+                  "snippet": {
+                    "text": "<p class=\"message-erreur\"></p>"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "a11y.rendu:views/index.ejs:<p class=\"message-erreur\"></p>"
+          },
+          "properties": {
+            "axis": "a11y",
+            "severity": "majeure",
+            "confidence": 1.0,
+            "source": "claude",
+            "effort": "S",
+            "refs": [
+              "RGAA 3.2",
+              "RGAA 3.1",
+              "RGAA 10.11",
+              "WCAG 1.4.10",
+              "WCAG 2.5.8"
+            ]
+          }
+        },
+        {
+          "ruleId": "a11y.rendu",
+          "ruleIndex": 41,
+          "level": "note",
+          "message": {
+            "text": "Sur mobile comme sur bureau, une barre de défilement horizontale apparaît. La carte est un peu plus large que l'écran : la bordure s'ajoute aux 100 %. Sur bureau, le texte d'attribution (« …et de l ») et les boutons de zoom sont coupés à droite, si bien qu'on doit faire défiler la page horizontalement Correction : Supprimer l'attribut width et ajouter en CSS iframe { display:block; width:100%; max-width:100%; box-sizing:border-box; border:1px solid #888; }"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "views/trajet.ejs",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 16,
+                  "snippet": {
+                    "text": "<iframe src=\"https://www.openstreetmap.org/export/embed.html?bbox=-1.66,48.10,-1.62,48.13\" width=\"100%\" height=\"300\"></iframe>"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "a11y.rendu:views/trajet.ejs:<iframe src=\"https://www.openstreetmap.org/export/embed.html?bbox=-1.66,48.10,-1.62,48.13\" width=\"100%\" height=\"300\"></iframe>"
+          },
+          "properties": {
+            "axis": "a11y",
+            "severity": "mineure",
+            "confidence": 1.0,
+            "source": "claude",
+            "effort": "S",
+            "refs": [
+              "RGAA 3.2",
+              "RGAA 3.1",
+              "RGAA 10.11",
+              "WCAG 1.4.10",
+              "WCAG 2.5.8"
+            ]
+          }
+        },
+        {
+          "ruleId": "a11y.rendu",
+          "ruleIndex": 41,
+          "level": "warning",
+          "message": {
+            "text": "Sur les deux captures, rien ne s'affiche après « Places : ». Les pastilles vides ne donnent l'état des places (libre ou prise) que par la couleur, vert #4caf50 ou rouge #e53935. Une personne qui ne distingue pas ces couleurs ne sait donc pas combien de places restent libres Correction : Ajouter un texte dans chaque pastille, par exemple `<span class=\"place libre\">`Libre`</span>`, ou un libellé visible comme « 2 places libres sur 4 », et ne pas compter sur la couleur seule"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "views/trajet.ejs",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 10,
+                  "snippet": {
+                    "text": "<span class=\"<%= i < trajet.places ? 'place libre' : 'place prise' %>\"></span>"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "a11y.rendu:views/trajet.ejs:<span class=\"<%= i < trajet.places ? 'place libre' : 'place prise' %>\"></span>"
+          },
+          "properties": {
+            "axis": "a11y",
+            "severity": "majeure",
+            "confidence": 0.9,
+            "source": "claude",
+            "effort": "S",
+            "refs": [
+              "RGAA 3.2",
+              "RGAA 3.1",
+              "RGAA 10.11",
+              "WCAG 1.4.10",
+              "WCAG 2.5.8"
+            ]
+          }
+        },
+        {
+          "ruleId": "green.requetes",
+          "ruleIndex": 42,
+          "level": "note",
+          "message": {
+            "text": "Après chaque réservation, location.reload() recharge toute la page : le HTML et les ressources, la carte Leaflet et ses tuiles sont redemandés au serveur, alors qu'il suffirait de mettre à jour l'état des places Correction : Faire renvoyer par /api/reserver/:id le nouveau nombre de places (JSON), puis mettre à jour uniquement les éléments .place dans le .then, au lieu d'appeler location.reload()"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "public/js/carte.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 18,
+                  "snippet": {
+                    "text": "fetch(\"/api/reserver/\" + id, { method: \"POST\" }).then(function () { location.reload(); });"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "green.requetes:public/js/carte.js:fetch(\"/api/reserver/\" + id, { method: \"POST\" }).then(function () { location.reload(); });"
+          },
+          "properties": {
+            "axis": "green",
+            "severity": "mineure",
+            "confidence": 1.0,
+            "source": "claude",
+            "effort": "S",
+            "refs": [
+              "RGESN"
+            ]
+          }
+        },
+        {
+          "ruleId": "green.requetes",
+          "ruleIndex": 42,
+          "level": "warning",
+          "message": {
+            "text": "Pour chaque trajet de la liste, la boucle fait un appel HTTP de géocodage l'un après l'autre (N+1). La même adresse de départ peut donc être géocodée plusieurs fois, à chaque chargement de la page Correction : Stocker les coordonnées en base au moment où le trajet est créé, ou au minimum géocoder une seule fois chaque adresse distincte (Map de cache + Promise.all) avant de les associer aux trajets"
           },
           "locations": [
             {
@@ -2797,10 +3039,10 @@
         },
         {
           "ruleId": "green.requetes",
-          "ruleIndex": 40,
+          "ruleIndex": 42,
           "level": "note",
           "message": {
-            "text": "La requête renvoie toutes les colonnes de trajets (t.*) et tous les trajets qui correspondent, sans LIMIT ni pagination (ligne 18 : seulement un ORDER BY). Le volume transféré et rendu grossit avec la table Correction : Ne sélectionner que les colonnes affichées et ajouter « LIMIT ? OFFSET ? » avec des paramètres de pagination tirés de req.query"
+            "text": "La requête renvoie toutes les colonnes de trajets (t.*) pour toutes les lignes correspondantes, sans LIMIT ni pagination. Le coût de la page et de la boucle de géocodage augmente donc avec la taille de la table Correction : Ne sélectionner que les colonnes affichées et ajouter une pagination : ajouter « LIMIT ? OFFSET ? » à la fin de la requête, en paramètres liés"
           },
           "locations": [
             {
@@ -2834,10 +3076,10 @@
         },
         {
           "ruleId": "green.requetes",
-          "ruleIndex": 40,
+          "ruleIndex": 42,
           "level": "warning",
           "message": {
-            "text": "Le filtrage se fait en JavaScript après avoir chargé toutes les lignes depuis la base, alors qu'il pourrait réduire le résultat directement en SQL Correction : Traduire les critères de filtre en clauses WHERE paramétrées dans la requête SQL au lieu de filtrer le tableau en mémoire"
+            "text": "Toutes les lignes sont chargées depuis la base puis filtrées en JavaScript, alors que le filtre pourrait être appliqué en SQL pour ne transférer que les lignes utiles Correction : Traduire les critères de filtre autorisés en conditions WHERE paramétrées dans la requête SQL plutôt que de filtrer le tableau en mémoire"
           },
           "locations": [
             {
@@ -2871,10 +3113,10 @@
         },
         {
           "ruleId": "green.requetes",
-          "ruleIndex": 40,
+          "ruleIndex": 42,
           "level": "note",
           "message": {
-            "text": "La requête fait un SELECT * et renvoie tous les commentaires du trajet, sans LIMIT ni pagination Correction : Ne sélectionner que les colonnes affichées (auteur, texte, date) et ajouter `ORDER BY ... LIMIT ? OFFSET ?`"
+            "text": "Tous les commentaires d'un trajet sont chargés avec toutes leurs colonnes (SELECT *), sans LIMIT ni pagination Correction : Sélectionner seulement les colonnes affichées (auteur, texte, date), puis ajouter un ORDER BY et un LIMIT/OFFSET"
           },
           "locations": [
             {
@@ -2907,11 +3149,263 @@
           }
         },
         {
-          "ruleId": "rgpd.donnees_vers_tiers",
-          "ruleIndex": 41,
+          "ruleId": "secu.controle_acces",
+          "ruleIndex": 43,
+          "level": "error",
+          "message": {
+            "text": "Tout membre connecté peut modifier le prénom et le téléphone de n'importe quel autre membre : il lui suffit de changer l'id dans l'URL, car req.params.id n'est jamais comparé à req.session.membre.id. Correction : Utiliser req.session.membre.id dans la clause WHERE à la place de req.params.id, ou renvoyer 403 si Number(req.params.id) !== req.session.membre.id."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "routes/compte.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 29,
+                  "snippet": {
+                    "text": "db.run(\"UPDATE membres SET prenom = ?, telephone = ? WHERE id = ?\","
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "secu.controle_acces:routes/compte.js:db.run(\"UPDATE membres SET prenom = ?, telephone = ? WHERE id = ?\","
+          },
+          "properties": {
+            "axis": "securite",
+            "severity": "critique",
+            "confidence": 1.0,
+            "source": "claude",
+            "effort": "S",
+            "refs": [
+              "OWASP A01",
+              "OWASP A07",
+              "CWE-639",
+              "CWE-862",
+              "CWE-307",
+              "CWE-352"
+            ]
+          }
+        },
+        {
+          "ruleId": "secu.controle_acces",
+          "ruleIndex": 43,
           "level": "warning",
           "message": {
-            "text": "Une donnée personnelle (`adresse`) est envoyée à un service externe : sous-traitance non encadrée (contrat art. 28, transfert hors UE possible), à mentionner dans la politique de confidentialité Correction : Vérifier que le prestataire est sous contrat de sous-traitance et hébergé dans l'UE (ou couvert par une décision d'adéquation), n'envoyer que le minimum (ex. ville plutôt qu'adresse complète), mettre les résultats en cache et citer ce destinataire dans la politique de confidentialité"
+            "text": "Un attaquant peut tenter des mots de passe sans limite sur n'importe quel email, car la route de connexion n'a aucune limitation du nombre d'essais. Correction : Ajouter un limiteur sur cette route, par exemple express-rate-limit (5 essais par 15 min par IP et par email), ou un verrouillage temporaire du compte après plusieurs échecs."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "routes/compte.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 11,
+                  "snippet": {
+                    "text": "router.post(\"/connexion\", function (req, res, next) {"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "secu.controle_acces:routes/compte.js:router.post(\"/connexion\", function (req, res, next) {"
+          },
+          "properties": {
+            "axis": "securite",
+            "severity": "majeure",
+            "confidence": 1.0,
+            "source": "claude",
+            "effort": "S",
+            "refs": [
+              "OWASP A01",
+              "OWASP A07",
+              "CWE-639",
+              "CWE-862",
+              "CWE-307",
+              "CWE-352"
+            ]
+          }
+        },
+        {
+          "ruleId": "secu.controle_acces",
+          "ruleIndex": 43,
+          "level": "warning",
+          "message": {
+            "text": "N'importe qui peut déclencher des demandes de réinitialisation sans limite : il peut inonder les boîtes mail et régénérer les jetons en boucle, car aucune limitation n'existe sur cette route. Correction : Appliquer un rate-limit (par IP et par email) sur /mot-de-passe-oublie, par exemple avec express-rate-limit."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "routes/compte.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 21,
+                  "snippet": {
+                    "text": "router.post(\"/mot-de-passe-oublie\", function (req, res) {"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "secu.controle_acces:routes/compte.js:router.post(\"/mot-de-passe-oublie\", function (req, res) {"
+          },
+          "properties": {
+            "axis": "securite",
+            "severity": "majeure",
+            "confidence": 1.0,
+            "source": "claude",
+            "effort": "S",
+            "refs": [
+              "OWASP A01",
+              "OWASP A07",
+              "CWE-639",
+              "CWE-862",
+              "CWE-307",
+              "CWE-352"
+            ]
+          }
+        },
+        {
+          "ruleId": "secu.controle_acces",
+          "ruleIndex": 43,
+          "level": "note",
+          "message": {
+            "text": "Le jeton de réinitialisation est stocké en clair et sans date d'expiration : quiconque lit la base peut réinitialiser le mot de passe d'un compte, et le jeton reste valable indéfiniment. Correction : Stocker un hash SHA-256 du jeton dans jeton_reinit, ajouter une colonne jeton_expire (maintenant + 30 min) et la vérifier puis vider le jeton lors de son utilisation."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "routes/compte.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 23,
+                  "snippet": {
+                    "text": "db.run(\"UPDATE membres SET jeton_reinit = ? WHERE email = ?\", [jeton, req.body.email]);"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "secu.controle_acces:routes/compte.js:db.run(\"UPDATE membres SET jeton_reinit = ? WHERE email = ?\", [jeton, req.body.email]);"
+          },
+          "properties": {
+            "axis": "securite",
+            "severity": "mineure",
+            "confidence": 1.0,
+            "source": "claude",
+            "effort": "S",
+            "refs": [
+              "OWASP A01",
+              "OWASP A07",
+              "CWE-639",
+              "CWE-862",
+              "CWE-307",
+              "CWE-352"
+            ]
+          }
+        },
+        {
+          "ruleId": "secu.controle_acces",
+          "ruleIndex": 43,
+          "level": "note",
+          "message": {
+            "text": "La session stocke toute la ligne membres (SELECT *), y compris mot_de_passe (le hash) et jeton_reinit. Ces secrets sont donc dans le store de session et exposés via res.locals.membre aux vues. Correction : Ne stocker que les champs utiles : req.session.membre = { id: membre.id, prenom: membre.prenom, email: membre.email }."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "routes/compte.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 16,
+                  "snippet": {
+                    "text": "req.session.membre = membre;"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "secu.controle_acces:routes/compte.js:req.session.membre = membre;"
+          },
+          "properties": {
+            "axis": "securite",
+            "severity": "mineure",
+            "confidence": 1.0,
+            "source": "claude",
+            "effort": "S",
+            "refs": [
+              "OWASP A01",
+              "OWASP A07",
+              "CWE-639",
+              "CWE-862",
+              "CWE-307",
+              "CWE-352"
+            ]
+          }
+        },
+        {
+          "ruleId": "secu.controle_acces",
+          "ruleIndex": 43,
+          "level": "warning",
+          "message": {
+            "text": "L'authentification repose sur un cookie de session et aucune protection CSRF n'existe : un site tiers peut faire soumettre ce formulaire POST par le navigateur d'une victime connectée et modifier un profil. Correction : Ajouter un middleware CSRF (jeton synchronisé, par exemple csrf-sync ou csurf) sur les routes POST, avec le jeton inséré dans chaque formulaire et vérifié côté serveur."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "routes/compte.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 27,
+                  "snippet": {
+                    "text": "router.post(\"/:id/profil\", function (req, res, next) {"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "secu.controle_acces:routes/compte.js:router.post(\"/:id/profil\", function (req, res, next) {"
+          },
+          "properties": {
+            "axis": "securite",
+            "severity": "majeure",
+            "confidence": 1.0,
+            "source": "claude",
+            "effort": "S",
+            "refs": [
+              "OWASP A01",
+              "OWASP A07",
+              "CWE-639",
+              "CWE-862",
+              "CWE-307",
+              "CWE-352"
+            ]
+          }
+        },
+        {
+          "ruleId": "secu.controle_acces",
+          "ruleIndex": 43,
+          "level": "warning",
+          "message": {
+            "text": "N'importe quel visiteur anonyme peut publier des commentaires, et sous le nom d'auteur de son choix (req.body.auteur), car la route ne vérifie aucune session. Correction : Exiger req.session.membre (sinon 401 ou redirection) et utiliser req.session.membre.id ou req.session.membre.prenom comme auteur au lieu de req.body.auteur."
           },
           "locations": [
             {
@@ -2921,64 +3415,30 @@
                   "uriBaseId": "SRCROOT"
                 },
                 "region": {
-                  "startLine": 9,
+                  "startLine": 44,
                   "snippet": {
-                    "text": "const { data } = await axios.get(process.env.GEOCODAGE_URL, {"
+                    "text": "router.post(\"/trajet/:id/commentaire\", function (req, res) {"
                   }
                 }
               }
             }
           ],
           "partialFingerprints": {
-            "auditFinding/v1": "rgpd.donnees_vers_tiers:routes/trajets.js:const { data } = await axios.get(process.env.GEOCODAGE_URL, {"
+            "auditFinding/v1": "secu.controle_acces:routes/trajets.js:router.post(\"/trajet/:id/commentaire\", function (req, res) {"
           },
           "properties": {
-            "axis": "rgpd",
+            "axis": "securite",
             "severity": "majeure",
-            "confidence": 0.9,
-            "source": "static",
-            "effort": "S",
-            "refs": [
-              "RGPD art. 28",
-              "RGPD art. 44",
-              "RGPD art. 5.1.c"
-            ]
-          }
-        },
-        {
-          "ruleId": "green.requetes",
-          "ruleIndex": 40,
-          "level": "note",
-          "message": {
-            "text": "Après chaque réservation, location.reload() recharge toute la page : le HTML, les scripts, les tuiles de carte et l'état des places sont tous redemandés alors que la réponse du POST suffirait à mettre la vue à jour Correction : Faire renvoyer par /api/reserver/:id le nouveau nombre de places en JSON, puis mettre à jour uniquement les éléments .place dans le DOM sans appeler location.reload()"
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "public/js/carte.js",
-                  "uriBaseId": "SRCROOT"
-                },
-                "region": {
-                  "startLine": 18,
-                  "snippet": {
-                    "text": "fetch(\"/api/reserver/\" + id, { method: \"POST\" }).then(function () { location.reload(); });"
-                  }
-                }
-              }
-            }
-          ],
-          "partialFingerprints": {
-            "auditFinding/v1": "green.requetes:public/js/carte.js:fetch(\"/api/reserver/\" + id, { method: \"POST\" }).then(function () { location.reload(); });"
-          },
-          "properties": {
-            "axis": "green",
-            "severity": "mineure",
-            "confidence": 0.9,
+            "confidence": 1.0,
             "source": "claude",
             "effort": "S",
             "refs": [
-              "RGESN"
+              "OWASP A01",
+              "OWASP A07",
+              "CWE-639",
+              "CWE-862",
+              "CWE-307",
+              "CWE-352"
             ]
           }
         }

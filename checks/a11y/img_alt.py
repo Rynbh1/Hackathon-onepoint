@@ -5,8 +5,10 @@ from core.contracts import Check
 
 from checks.a11y._common import lines_of, mk
 
-# [^>]* traverse les retours à la ligne : les balises sur plusieurs lignes sont couvertes
-IMG_NO_ALT = re.compile(r"<img\b(?![^>]*\balt\s*=)[^>]*>", re.IGNORECASE)
+# [^<>{}] traverse les retours à la ligne : les balises sur plusieurs lignes sont couvertes
+# <%…%> (EJS) et {…} (JSX) peuvent contenir « > » ; alternatives disjointes, sinon retour arrière exponentiel
+TAG = r"(?:<%(?:[^%]|%(?!>))*%>|\{(?:[^{}]|\{[^{}]*\})*\}|<(?!%)|[^<>{}])*"
+IMG_NO_ALT = re.compile(rf"<img\b(?!{TAG}\balt\s*=){TAG}>", re.IGNORECASE)
 
 
 def run(files, ctx):
