@@ -5,6 +5,7 @@ python audit.py <dépôt> [--mode hybride] [--axes a11y,securite] [--out reports
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import sys
 import time
@@ -51,6 +52,7 @@ def main(argv: list[str] | None = None) -> Path:
     events.emit(run_id, "inventory", n_files=len(inv["files"]), mode=mode, repo=str(repo))
     ctx = Ctx(repo=repo, run_id=run_id, mode=mode, config=config, inventory=inv,
               ask=llm.ask, emit=events.emit)
+    ctx.ask = functools.partial(llm.ask, ctx=ctx)  # config, dépôt et run_id liés à chaque appel LLM
 
     findings = []
     for check in registry.load_checks(config, axes):
