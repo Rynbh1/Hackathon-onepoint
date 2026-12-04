@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "audit-agent",
+          "rules": [
+            {
+              "id": "a11y.img_alt",
+              "name": "a11y_img_alt",
+              "shortDescription": {
+                "text": "Image sans attribut alt : aucune alternative textuelle pour les lecteurs d'écran"
+              },
+              "help": {
+                "text": "Ajouter alt=\"description utile\", ou alt=\"\" si l'image est purement décorative"
+              },
+              "properties": {
+                "tags": [
+                  "Accessibilité",
+                  "RGAA 1.1",
+                  "WCAG 1.1.1"
+                ],
+                "security-severity": "6.0"
+              }
+            }
+          ]
+        }
+      },
+      "automationDetails": {
+        "id": "20261204-131123-audit-05-piscine-union"
+      },
+      "results": [
+        {
+          "ruleId": "a11y.img_alt",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "Image sans attribut alt : aucune alternative textuelle pour les lecteurs d'écran Correction : Ajouter alt=\"description utile\", ou alt=\"\" si l'image est purement décorative"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "public/index.html",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 68,
+                  "snippet": {
+                    "text": "<img src=\"img/plan.svg\" width=\"480\" height=\"300\">"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "a11y.img_alt:public/index.html:<img src=\"img/plan.svg\" width=\"480\" height=\"300\">"
+          },
+          "properties": {
+            "axis": "a11y",
+            "severity": "majeure",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "S",
+            "refs": [
+              "RGAA 1.1",
+              "WCAG 1.1.1"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

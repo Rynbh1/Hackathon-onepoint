@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "repo": "audit-05-piscine",
+    "run_id": "20261204-131123-audit-05-piscine-union",
+    "mode": "hybride",
+    "sources": [
+      "20261204-131123-audit-05-piscine-92b9",
+      "20261204-131123-audit-05-piscine-76cc"
+    ]
+  },
+  "summary": {
+    "grade": "B",
+    "penalty": 3,
+    "total": 1,
+    "critique": 0,
+    "majeure": 1,
+    "mineure": 0,
+    "axes": {
+      "a11y": {
+        "grade": "B",
+        "penalty": 3,
+        "critique": 0,
+        "majeure": 1,
+        "mineure": 0
+      },
+      "securite": {
+        "grade": "A",
+        "penalty": 0,
+        "critique": 0,
+        "majeure": 0,
+        "mineure": 0
+      },
+      "green": {
+        "grade": "A",
+        "penalty": 0,
+        "critique": 0,
+        "majeure": 0,
+        "mineure": 0
+      },
+      "qualite": {
+        "grade": "A",
+        "penalty": 0,
+        "critique": 0,
+        "majeure": 0,
+        "mineure": 0
+      },
+      "rgpd": {
+        "grade": "A",
+        "penalty": 0,
+        "critique": 0,
+        "majeure": 0,
+        "mineure": 0
+      },
+      "devops": {
+        "grade": "A",
+        "penalty": 0,
+        "critique": 0,
+        "majeure": 0,
+        "mineure": 0
+      },
+      "web": {
+        "grade": "A",
+        "penalty": 0,
+        "critique": 0,
+        "majeure": 0,
+        "mineure": 0
+      }
+    }
+  },
+  "findings": [
+    {
+      "axis": "a11y",
+      "check_id": "a11y.img_alt",
+      "severity": "majeure",
+      "file": "public/index.html",
+      "line": 68,
+      "evidence": "<img src=\"img/plan.svg\" width=\"480\" height=\"300\">",
+      "problem": "Image sans attribut alt : aucune alternative textuelle pour les lecteurs d'écran",
+      "fix": "Ajouter alt=\"description utile\", ou alt=\"\" si l'image est purement décorative",
+      "refs": [
+        "RGAA 1.1",
+        "WCAG 1.1.1"
+      ],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "a11y.img_alt-0001",
+      "effort": "S"
+    }
+  ],
+  "rejected": []
+}
