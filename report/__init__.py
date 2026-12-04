@@ -10,7 +10,9 @@ Re-générer un run : python -m report runs/<run_id> [--out reports/x.md]
 """
 from __future__ import annotations
 
+import re
 from collections import Counter, defaultdict
+from dataclasses import replace
 from datetime import datetime
 
 from core import events
@@ -56,8 +58,27 @@ def _loc(f) -> str:
     return f"{f.file}:{f.line}" if f.line else f.file
 
 
+# Ordre de lecture : ce qui expose les utilisateurs d'abord.
+AXIS_PRIORITY = ["securite", "rgpd", "a11y", "qualite", "green", "devops", "web"]
+
+
 def _sort_key(f):
-    return (SEVERITIES.index(f.severity), f.axis, f.file, f.line or 0)
+    rank = AXIS_PRIORITY.index(f.axis) if f.axis in AXIS_PRIORITY else len(AXIS_PRIORITY)
+    return (SEVERITIES.index(f.severity), rank, f.file, f.line or 0)
+
+
+# Certains checks ajoutent « — importance 3/5 » ou « — correction 2/5 : rapide… » à leurs textes :
+# le rapport porte déjà sévérité et effort, on retire ces suffixes à l'affichage.
+_SUFFIX = re.compile(r"\s*[—-]\s*(importance|correction)\s*\d\s*/\s*5\b.*$", re.IGNORECASE)
+
+
+def _clean(text: str) -> str:
+    return _SUFFIX.sub("", text or "").strip()
+
+
+def clean_findings(findings: list) -> list:
+    """Copies des constats avec problem / fix nettoyés (les originaux ne sont pas modifiés)."""
+    return [replace(f, problem=_clean(f.problem), fix=_clean(f.fix)) for f in findings]
 
 
 def _summary(kept: list, checked: set = frozenset()) -> dict:
@@ -172,6 +193,8 @@ def _method(findings: list, meta: dict, c: dict) -> list[str]:
     reviewer = ", ".join(reviewers) or "Claude"
     out = ["## Méthode et coût de l'audit", "",
            f"- Run `{meta.get('run_id', '?')}`, mode `{meta.get('mode', '?')}`, "
+           + (f"union de {c['runs']} runs, " if c.get("runs", 1) > 1 else "")
+           + 
            f"{_n(c['checks'], 'check')} exécuté{'s' if c['checks'] > 1 else ''}" + (f" ({c['check_errors']} en erreur)" if c["check_errors"] else "")
            + (f", {c['seconds']} s" if c["seconds"] else "") + ".",
            "- Sources des constats retenus : " + (", ".join(
@@ -207,6 +230,7 @@ def summarize(findings: list, run_id: str = "") -> dict:
 
 def render(findings: list, meta: dict) -> str:
     """meta : {"repo", "run_id", "mode"}. Les constats "rejected" sont ignorés."""
+    findings = clean_findings(findings)
     kept = [f for f in findings if f.status != "rejected"]
     c = cost(meta.get("run_id", ""))
     summary = _summary(kept, c["axes_checked"])

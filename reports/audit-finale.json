@@ -1,48 +1,48 @@
 {
   "meta": {
     "repo": "audit-finale",
-    "run_id": "20261204-131123-audit-finale-union",
+    "run_id": "20261204-144747-audit-finale-union",
     "mode": "hybride",
     "sources": [
-      "20261204-131123-audit-finale-e34b",
-      "20261204-131123-audit-finale-7019"
+      "20261204-144337-audit-finale-5002",
+      "20261204-144436-audit-finale-03ea"
     ]
   },
   "summary": {
-    "grade": "C",
-    "penalty": 6,
-    "total": 2,
-    "critique": 0,
-    "majeure": 2,
-    "mineure": 0,
+    "grade": "E",
+    "penalty": 178,
+    "total": 52,
+    "critique": 8,
+    "majeure": 27,
+    "mineure": 17,
     "axes": {
       "a11y": {
-        "grade": "C",
-        "penalty": 6,
+        "grade": "E",
+        "penalty": 32,
         "critique": 0,
-        "majeure": 2,
-        "mineure": 0
+        "majeure": 10,
+        "mineure": 2
       },
       "securite": {
-        "grade": "A",
-        "penalty": 0,
-        "critique": 0,
-        "majeure": 0,
+        "grade": "E",
+        "penalty": 79,
+        "critique": 7,
+        "majeure": 3,
         "mineure": 0
       },
       "green": {
-        "grade": "A",
-        "penalty": 0,
+        "grade": "D",
+        "penalty": 27,
         "critique": 0,
-        "majeure": 0,
-        "mineure": 0
+        "majeure": 6,
+        "mineure": 9
       },
       "qualite": {
-        "grade": "A",
-        "penalty": 0,
-        "critique": 0,
-        "majeure": 0,
-        "mineure": 0
+        "grade": "E",
+        "penalty": 40,
+        "critique": 1,
+        "majeure": 8,
+        "mineure": 6
       },
       "rgpd": {
         "grade": "A",
@@ -70,6 +70,141 @@
   "findings": [
     {
       "axis": "a11y",
+      "check_id": "a11y.contrast",
+      "severity": "majeure",
+      "file": "public/css/style.css",
+      "line": 45,
+      "evidence": "color: #a8a8a8;",
+      "problem": "Contraste 2.38:1 pour « .details » (#a8a8a8 sur #ffffff, fond de la page supposé) : minimum 4.5:1",
+      "fix": "Assombrir le texte ou éclaircir le fond pour atteindre 4.5:1 (vérifier avec un outil de contraste)",
+      "refs": [
+        "RGAA 3.2",
+        "WCAG 1.4.3"
+      ],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "a11y.contrast-0001",
+      "effort": "M"
+    },
+    {
+      "axis": "a11y",
+      "check_id": "a11y.contrast",
+      "severity": "majeure",
+      "file": "public/css/style.css",
+      "line": 69,
+      "evidence": "color: #fff;",
+      "problem": "Contraste 2.10:1 pour « .bouton » (#ffffff sur #8bc34a) : minimum 4.5:1",
+      "fix": "Assombrir le texte ou éclaircir le fond pour atteindre 4.5:1 (vérifier avec un outil de contraste)",
+      "refs": [
+        "RGAA 3.2",
+        "WCAG 1.4.3"
+      ],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "a11y.contrast-0002",
+      "effort": "M"
+    },
+    {
+      "axis": "a11y",
+      "check_id": "a11y.lang",
+      "severity": "majeure",
+      "file": "views/partials/entete.ejs",
+      "line": 2,
+      "evidence": "<html>",
+      "problem": "Langue de la page non déclarée : les lecteurs d'écran prononcent le texte avec la mauvaise voix",
+      "fix": "Ajouter `<html lang=\"fr\">`",
+      "refs": [
+        "RGAA 8.3",
+        "WCAG 3.1.1"
+      ],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "a11y.lang-0001",
+      "effort": "S"
+    },
+    {
+      "axis": "a11y",
+      "check_id": "a11y.focus_outline",
+      "severity": "majeure",
+      "file": "public/css/style.css",
+      "line": 76,
+      "evidence": "outline: 0;",
+      "problem": "« button:focus, .bouton:focus, a:focus » supprime le contour de focus sans le remplacer : on ne voit plus où est le clavier",
+      "fix": "Supprimer outline:none, ou le remplacer par :focus-visible { outline: 2px solid … }",
+      "refs": [
+        "RGAA 10.7",
+        "WCAG 2.4.7"
+      ],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "a11y.focus_outline-0001",
+      "effort": "S"
+    },
+    {
+      "axis": "a11y",
+      "check_id": "a11y.form_label",
+      "severity": "majeure",
+      "file": "views/index.ejs",
+      "line": 9,
+      "evidence": "<input type=\"text\" name=\"ville\" value=\"<%= ville %>\" placeholder=\"Ville de départ\">",
+      "problem": "Champ « ville » sans étiquette : le placeholder « Ville de départ » disparaît à la saisie et ne remplace pas un label",
+      "fix": "Ajouter un id au champ et un `<label for=\"cet-id\">`…`</label>` visible",
+      "refs": [
+        "RGAA 11.1",
+        "WCAG 1.3.1",
+        "WCAG 4.1.2"
+      ],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "a11y.form_label-0001",
+      "effort": "S"
+    },
+    {
+      "axis": "a11y",
+      "check_id": "a11y.form_label",
+      "severity": "majeure",
+      "file": "views/index.ejs",
+      "line": 10,
+      "evidence": "<select name=\"filtre\">",
+      "problem": "Champ « filtre » sans étiquette : un lecteur d'écran l'annonce sans dire quoi saisir",
+      "fix": "Ajouter un id au champ et un `<label for=\"cet-id\">`…`</label>` visible",
+      "refs": [
+        "RGAA 11.1",
+        "WCAG 1.3.1",
+        "WCAG 4.1.2"
+      ],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "a11y.form_label-0002",
+      "effort": "S"
+    },
+    {
+      "axis": "a11y",
+      "check_id": "a11y.headings",
+      "severity": "mineure",
+      "file": "views/index.ejs",
+      "line": 27,
+      "evidence": "<h3><%= t.depart %> → <%= t.arrivee %></h3>",
+      "problem": "Titre `<h3>` « `<%= t.depart %>` → `<%= t.arrivee %>` » après un `<h1>` : le niveau h2 est sauté, la navigation par titres devient incohérente",
+      "fix": "Remplacer par `<h2>` (et ajuster le style en CSS si besoin)",
+      "refs": [
+        "RGAA 9.1",
+        "WCAG 1.3.1"
+      ],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "a11y.headings-0001",
+      "effort": "M"
+    },
+    {
+      "axis": "a11y",
       "check_id": "a11y.img_alt",
       "severity": "majeure",
       "file": "views/index.ejs",
@@ -89,21 +224,806 @@
     },
     {
       "axis": "a11y",
-      "check_id": "a11y.img_alt",
+      "check_id": "a11y.iframe_title",
       "severity": "majeure",
       "file": "views/trajet.ejs",
-      "line": 4,
-      "evidence": "<img src=\"/public/img/avatars/<%= trajet.avatar %>\" alt=\"\" class=\"avatar-grand\">",
-      "problem": "Image sans attribut alt : aucune alternative textuelle pour les lecteurs d'écran",
-      "fix": "Ajouter alt=\"description utile\", ou alt=\"\" si l'image est purement décorative",
+      "line": 16,
+      "evidence": "<iframe src=\"https://www.openstreetmap.org/export/embed.html?bbox=-1.66,48.10,-1.62,48.13\" width=\"100%\" height=\"300\"></iframe>",
+      "problem": "`<iframe>` sans title : le cadre est annoncé sans dire ce qu'il contient",
+      "fix": "Ajouter title=\"…\" décrivant le contenu du cadre",
       "refs": [
-        "RGAA 1.1",
-        "WCAG 1.1.1"
+        "RGAA 2.1",
+        "WCAG 4.1.2"
       ],
       "confidence": 1.0,
       "source": "static",
       "status": "verified",
-      "id": "a11y.img_alt-0002",
+      "id": "a11y.iframe_title-0001",
+      "effort": "S"
+    },
+    {
+      "axis": "a11y",
+      "check_id": "a11y.empty_name",
+      "severity": "majeure",
+      "file": "views/partials/entete.ejs",
+      "line": 16,
+      "evidence": "<a href=\"/\"><i class=\"fa-solid fa-car\"></i></a>",
+      "problem": "Lien sans nom accessible (icône seule) : un lecteur d'écran annonce juste « lien »",
+      "fix": "Ajouter un texte visible ou aria-label=\"…\" sur le `<a>`, et aria-hidden=\"true\" sur l'icône",
+      "refs": [
+        "RGAA 6.2",
+        "RGAA 11.9",
+        "WCAG 2.4.4",
+        "WCAG 4.1.2"
+      ],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "a11y.empty_name-0001",
+      "effort": "S"
+    },
+    {
+      "axis": "a11y",
+      "check_id": "a11y.empty_name",
+      "severity": "majeure",
+      "file": "views/partials/entete.ejs",
+      "line": 17,
+      "evidence": "<a href=\"/compte\"><i class=\"fa-solid fa-user\"></i></a>",
+      "problem": "Lien sans nom accessible (icône seule) : un lecteur d'écran annonce juste « lien »",
+      "fix": "Ajouter un texte visible ou aria-label=\"…\" sur le `<a>`, et aria-hidden=\"true\" sur l'icône",
+      "refs": [
+        "RGAA 6.2",
+        "RGAA 11.9",
+        "WCAG 2.4.4",
+        "WCAG 4.1.2"
+      ],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "a11y.empty_name-0002",
+      "effort": "S"
+    },
+    {
+      "axis": "a11y",
+      "check_id": "a11y.generic_link",
+      "severity": "mineure",
+      "file": "views/index.ejs",
+      "line": 29,
+      "evidence": "<a href=\"/trajet/<%= t.id %>\">Voir</a>",
+      "problem": "Lien « Voir » : hors contexte (liste des liens), on ne sait pas où il mène",
+      "fix": "Rédiger un intitulé explicite, ex. « Lire l'article sur … »",
+      "refs": [
+        "RGAA 6.1",
+        "WCAG 2.4.4"
+      ],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "a11y.generic_link-0001",
+      "effort": "S"
+    },
+    {
+      "axis": "green",
+      "check_id": "green.heavy_deps",
+      "severity": "mineure",
+      "file": "package.json",
+      "line": 15,
+      "evidence": "\"moment\": \"2.29.3\",",
+      "problem": "Moment.js (≈ 70 Ko, ≈ 290 Ko avec les locales) chargé pour 1 usage(s) trouvé(s) dans le code",
+      "fix": "Retirer Moment.js et le remplacer par du JavaScript/CSS natif (Intl.DateTimeFormat pour les dates)",
+      "refs": [
+        "RGESN"
+      ],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "green.heavy_deps-0001",
+      "effort": "S"
+    },
+    {
+      "axis": "green",
+      "check_id": "green.heavy_deps",
+      "severity": "mineure",
+      "file": "views/partials/entete.ejs",
+      "line": 8,
+      "evidence": "<link rel=\"stylesheet\" href=\"https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.css\">",
+      "problem": "Font Awesome (≈ 100 Ko CSS + 300 Ko de polices) chargé pour 4 usage(s) trouvé(s) dans le code",
+      "fix": "Retirer Font Awesome et le remplacer par du JavaScript/CSS natif (SVG inline pour les quelques icônes)",
+      "refs": [
+        "RGESN"
+      ],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "green.heavy_deps-0002",
+      "effort": "S"
+    },
+    {
+      "axis": "green",
+      "check_id": "green.image_weight",
+      "severity": "majeure",
+      "file": "public/img/campus.png",
+      "line": null,
+      "evidence": "public/img/campus.png",
+      "problem": "Image de 3 329 Ko (seuil 500 Ko) : chaque visite la retélécharge",
+      "fix": "Redimensionner à la taille d'affichage, convertir en WebP/AVIF, compresser (viser < 200 Ko), servir un srcset",
+      "refs": [
+        "RGESN"
+      ],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "green.image_weight-0001",
+      "effort": "M"
+    },
+    {
+      "axis": "green",
+      "check_id": "green.image_weight",
+      "severity": "majeure",
+      "file": "public/img/avatars/membre-1.png",
+      "line": null,
+      "evidence": "public/img/avatars/membre-1.png",
+      "problem": "Image de 1 079 Ko (seuil 500 Ko) : chaque visite la retélécharge",
+      "fix": "Redimensionner à la taille d'affichage, convertir en WebP/AVIF, compresser (viser < 200 Ko), servir un srcset",
+      "refs": [
+        "RGESN"
+      ],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "green.image_weight-0002",
+      "effort": "M"
+    },
+    {
+      "axis": "green",
+      "check_id": "green.image_weight",
+      "severity": "majeure",
+      "file": "public/img/avatars/membre-2.png",
+      "line": null,
+      "evidence": "public/img/avatars/membre-2.png",
+      "problem": "Image de 1 249 Ko (seuil 500 Ko) : chaque visite la retélécharge",
+      "fix": "Redimensionner à la taille d'affichage, convertir en WebP/AVIF, compresser (viser < 200 Ko), servir un srcset",
+      "refs": [
+        "RGESN"
+      ],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "green.image_weight-0003",
+      "effort": "M"
+    },
+    {
+      "axis": "green",
+      "check_id": "green.image_weight",
+      "severity": "majeure",
+      "file": "public/img/avatars/membre-3.png",
+      "line": null,
+      "evidence": "public/img/avatars/membre-3.png",
+      "problem": "Image de 840 Ko (seuil 500 Ko) : chaque visite la retélécharge",
+      "fix": "Redimensionner à la taille d'affichage, convertir en WebP/AVIF, compresser (viser < 200 Ko), servir un srcset",
+      "refs": [
+        "RGESN"
+      ],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "green.image_weight-0004",
+      "effort": "M"
+    },
+    {
+      "axis": "green",
+      "check_id": "green.lazy_loading",
+      "severity": "mineure",
+      "file": "views/index.ejs",
+      "line": 25,
+      "evidence": "<img src=\"/public/img/avatars/<%= t.avatar %>\" class=\"avatar\">",
+      "problem": "Image téléchargée dès l'ouverture de la page, même hors écran",
+      "fix": "Ajouter loading=\"lazy\" (et width/height pour éviter les sauts de mise en page)",
+      "refs": [
+        "RGESN"
+      ],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "green.lazy_loading-0001",
+      "effort": "S"
+    },
+    {
+      "axis": "green",
+      "check_id": "green.lazy_loading",
+      "severity": "mineure",
+      "file": "views/trajet.ejs",
+      "line": 16,
+      "evidence": "<iframe src=\"https://www.openstreetmap.org/export/embed.html?bbox=-1.66,48.10,-1.62,48.13\" width=\"100%\" height=\"300\"></iframe>",
+      "problem": "Iframe téléchargée dès l'ouverture de la page, même hors écran",
+      "fix": "Ajouter loading=\"lazy\" (et width/height pour éviter les sauts de mise en page)",
+      "refs": [
+        "RGESN"
+      ],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "green.lazy_loading-0002",
+      "effort": "S"
+    },
+    {
+      "axis": "green",
+      "check_id": "green.minification",
+      "severity": "mineure",
+      "file": "views/partials/entete.ejs",
+      "line": 7,
+      "evidence": "<link rel=\"stylesheet\" href=\"https://unpkg.com/leaflet@1.9.4/dist/leaflet.css\">",
+      "problem": "Version non minifiée de « leaflet.css » chargée depuis un CDN (2 à 3 fois plus lourde)",
+      "fix": "Utiliser leaflet.min.css (ou retirer la dépendance)",
+      "refs": [
+        "RGESN"
+      ],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "green.minification-0001",
+      "effort": "M"
+    },
+    {
+      "axis": "green",
+      "check_id": "green.minification",
+      "severity": "mineure",
+      "file": "views/partials/entete.ejs",
+      "line": 8,
+      "evidence": "<link rel=\"stylesheet\" href=\"https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.css\">",
+      "problem": "Version non minifiée de « all.css » chargée depuis un CDN (2 à 3 fois plus lourde)",
+      "fix": "Utiliser all.min.css (ou retirer la dépendance)",
+      "refs": [
+        "RGESN"
+      ],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "green.minification-0002",
+      "effort": "M"
+    },
+    {
+      "axis": "green",
+      "check_id": "green.requetes",
+      "severity": "majeure",
+      "file": "routes/trajets.js",
+      "line": 26,
+      "evidence": "trajet.position = await coordonnees(trajet.depart);",
+      "problem": "Un appel HTTP de géocodage est lancé et attendu pour chaque trajet de la boucle (N+1 séquentiel), et la même adresse de départ est redemandée à chaque fois",
+      "fix": "Dédupliquer les adresses avec `new Set(liste.map(t => t.depart))`, les géocoder une seule fois via Promise.all (ou un service batch), mettre les résultats en cache dans une Map ou stocker latitude/longitude dans la table trajets",
+      "refs": [
+        "RGESN"
+      ],
+      "confidence": 1.0,
+      "source": "claude",
+      "status": "verified",
+      "id": "green.requetes-0001",
+      "effort": "S"
+    },
+    {
+      "axis": "green",
+      "check_id": "green.requetes",
+      "severity": "mineure",
+      "file": "routes/trajets.js",
+      "line": 17,
+      "evidence": "const sql = \"SELECT t.*, m.prenom, m.telephone, m.email, m.avatar FROM trajets t JOIN membres m ON m.id = t.conducteur_id \" +",
+      "problem": "La requête renvoie toutes les colonnes des trajets (t.*) et tous les trajets correspondants, sans LIMIT ni pagination ; chaque ligne déclenche en plus un appel de géocodage",
+      "fix": "Ne sélectionner que les colonnes affichées et ajouter `LIMIT ? OFFSET ?` à la suite de `ORDER BY t.date`, avec la page lue dans req.query",
+      "refs": [
+        "RGESN"
+      ],
+      "confidence": 1.0,
+      "source": "claude",
+      "status": "verified",
+      "id": "green.requetes-0002",
+      "effort": "S"
+    },
+    {
+      "axis": "green",
+      "check_id": "green.requetes",
+      "severity": "majeure",
+      "file": "routes/trajets.js",
+      "line": 23,
+      "evidence": "liste = lignes.filter(function (trajet) { return eval(req.query.filtre); });",
+      "problem": "Le filtrage se fait en JavaScript après avoir chargé toutes les lignes depuis la base, au lieu de réduire le résultat en SQL",
+      "fix": "Traduire les critères de filtre autorisés en clauses WHERE paramétrées dans la requête SQL pour ne charger que les lignes utiles",
+      "refs": [
+        "RGESN"
+      ],
+      "confidence": 1.0,
+      "source": "claude",
+      "status": "verified",
+      "id": "green.requetes-0003",
+      "effort": "S"
+    },
+    {
+      "axis": "green",
+      "check_id": "green.requetes",
+      "severity": "mineure",
+      "file": "routes/trajets.js",
+      "line": 38,
+      "evidence": "db.all(\"SELECT * FROM commentaires WHERE trajet_id = ?\", [trajet.id], function (err2, commentaires) {",
+      "problem": "`SELECT *` renvoie tous les commentaires du trajet avec toutes leurs colonnes, sans LIMIT ni pagination",
+      "fix": "Écrire `SELECT auteur, texte, date FROM commentaires WHERE trajet_id = ? ORDER BY date DESC LIMIT ? OFFSET ?` avec une pagination",
+      "refs": [
+        "RGESN"
+      ],
+      "confidence": 0.95,
+      "source": "claude",
+      "status": "verified",
+      "id": "green.requetes-0004",
+      "effort": "S"
+    },
+    {
+      "axis": "green",
+      "check_id": "green.blocking_scripts",
+      "severity": "mineure",
+      "file": "views/partials/entete.ejs",
+      "line": 10,
+      "evidence": "<script src=\"https://unpkg.com/leaflet@1.9.4/dist/leaflet.js\"></script>",
+      "problem": "Script tiers « leaflet.js » bloquant dans le `<head>` : l'affichage attend son téléchargement",
+      "fix": "Ajouter defer (ou le charger en fin de `<body>`), et l'héberger soi-même s'il est tiers",
+      "refs": [
+        "RGESN"
+      ],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "green.blocking_scripts-0001",
+      "effort": "S"
+    },
+    {
+      "axis": "qualite",
+      "check_id": "quality.var",
+      "severity": "mineure",
+      "file": "public/js/carte.js",
+      "line": 2,
+      "evidence": "var carte = L.map(\"carte-fond\").setView([48.1173, -1.6383], 15);",
+      "problem": "3 déclaration(s) `var` dans ce fichier : portée de fonction et remontée (hoisting) source de bugs, variables globales implicites",
+      "fix": "Remplacer `var` par `const` (ou `let` si la variable est réaffectée) dans tout le fichier",
+      "refs": [],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "quality.var-0001",
+      "effort": "S"
+    },
+    {
+      "axis": "qualite",
+      "check_id": "quality.await_boucle",
+      "severity": "majeure",
+      "file": "routes/trajets.js",
+      "line": 26,
+      "evidence": "trajet.position = await coordonnees(trajet.depart);",
+      "problem": "`await` dans une boucle : les appels (réseau, base) partent un par un, le temps de réponse croît avec le nombre d'éléments (N+1)",
+      "fix": "Lancer les appels en parallèle : `await Promise.all(liste.map(async (x) => { ... }))`, ou mettre le résultat en cache / le stocker en base",
+      "refs": [],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "quality.await_boucle-0001",
+      "effort": "S"
+    },
+    {
+      "axis": "qualite",
+      "check_id": "quality.erreur_ignoree",
+      "severity": "majeure",
+      "file": "routes/compte.js",
+      "line": 23,
+      "evidence": "db.run(\"UPDATE membres SET jeton_reinit = ? WHERE email = ?\", [jeton, req.body.email]);",
+      "problem": "Requête SQL lancée sans callback : en cas d'échec l'erreur est perdue et la route répond comme si l'opération avait réussi",
+      "fix": "Passer un callback `function (err) { if (err) return next(err); res.send(...); }` et ne répondre qu'une fois l'écriture terminée",
+      "refs": [
+        "CWE-252",
+        "CWE-391"
+      ],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "quality.erreur_ignoree-0001",
+      "effort": "S"
+    },
+    {
+      "axis": "qualite",
+      "check_id": "quality.erreur_ignoree",
+      "severity": "majeure",
+      "file": "routes/trajets.js",
+      "line": 38,
+      "evidence": "db.all(\"SELECT * FROM commentaires WHERE trajet_id = ?\", [trajet.id], function (err2, commentaires) {",
+      "problem": "Le paramètre d'erreur `err2` du callback n'est jamais testé : un échec (base, réseau, fichier) passe inaperçu et le code continue avec des données absentes",
+      "fix": "Commencer le callback par `if (err2) return next(err2);` (ou journaliser et répondre 500)",
+      "refs": [
+        "CWE-252",
+        "CWE-391"
+      ],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "quality.erreur_ignoree-0002",
+      "effort": "S"
+    },
+    {
+      "axis": "qualite",
+      "check_id": "quality.erreur_ignoree",
+      "severity": "majeure",
+      "file": "routes/trajets.js",
+      "line": 52,
+      "evidence": "db.get(\"SELECT places FROM trajets WHERE id = ?\", [req.params.id], function (err, ligne) {",
+      "problem": "Le paramètre d'erreur `err` du callback n'est jamais testé : un échec (base, réseau, fichier) passe inaperçu et le code continue avec des données absentes",
+      "fix": "Commencer le callback par `if (err) return next(err);` (ou journaliser et répondre 500)",
+      "refs": [
+        "CWE-252",
+        "CWE-391"
+      ],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "quality.erreur_ignoree-0003",
+      "effort": "S"
+    },
+    {
+      "axis": "qualite",
+      "check_id": "quality.erreur_ignoree",
+      "severity": "majeure",
+      "file": "routes/trajets.js",
+      "line": 46,
+      "evidence": "[req.params.id, req.body.auteur, req.body.texte], function () {",
+      "problem": "Callback de requête SQL sans paramètre d'erreur : un échec de l'écriture est ignoré et l'utilisateur reçoit une réponse de succès",
+      "fix": "Déclarer `function (err) { if (err) return next(err); ... }` et passer `next` au gestionnaire de route",
+      "refs": [
+        "CWE-252",
+        "CWE-391"
+      ],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "quality.erreur_ignoree-0004",
+      "effort": "S"
+    },
+    {
+      "axis": "qualite",
+      "check_id": "quality.async_sans_try",
+      "severity": "majeure",
+      "file": "routes/trajets.js",
+      "line": 19,
+      "evidence": "db.all(sql, async function (err, lignes) {",
+      "problem": "Callback async avec `await` sans try/catch : Express 4 ne capture pas les promesses rejetées, la requête reste bloquée et Node arrête le processus sur rejet non géré",
+      "fix": "Entourer le corps de `try { ... } catch (err) { next(err); }` (ou passer à Express 5)",
+      "refs": [
+        "CWE-248",
+        "CWE-755"
+      ],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "quality.async_sans_try-0001",
+      "effort": "S"
+    },
+    {
+      "axis": "qualite",
+      "check_id": "quality.promesse_sans_catch",
+      "severity": "mineure",
+      "file": "public/js/carte.js",
+      "line": 8,
+      "evidence": "fetch(\"/api/places/\" + zonePlaces.dataset.trajet)",
+      "problem": "Chaîne `.then()` sans `.catch()` : une erreur réseau ou un JSON invalide devient un rejet non géré et l'utilisateur ne reçoit aucun retour",
+      "fix": "Ajouter `.catch(function (err) { /* message à l'utilisateur */ })` en fin de chaîne et vérifier `r.ok` avant `r.json()`",
+      "refs": [
+        "CWE-755"
+      ],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "quality.promesse_sans_catch-0001",
+      "effort": "S"
+    },
+    {
+      "axis": "qualite",
+      "check_id": "quality.promesse_sans_catch",
+      "severity": "mineure",
+      "file": "public/js/carte.js",
+      "line": 18,
+      "evidence": "fetch(\"/api/reserver/\" + id, { method: \"POST\" }).then(function () { location.reload(); });",
+      "problem": "Chaîne `.then()` sans `.catch()` : une erreur réseau ou un JSON invalide devient un rejet non géré et l'utilisateur ne reçoit aucun retour",
+      "fix": "Ajouter `.catch(function (err) { /* message à l'utilisateur */ })` en fin de chaîne et vérifier `r.ok` avant `r.json()`",
+      "refs": [
+        "CWE-755"
+      ],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "quality.promesse_sans_catch-0002",
+      "effort": "S"
+    },
+    {
+      "axis": "qualite",
+      "check_id": "quality.gestionnaire_erreurs_absent",
+      "severity": "majeure",
+      "file": "server.js",
+      "line": 8,
+      "evidence": "const app = express();",
+      "problem": "Les routes appellent `next(err)` mais aucun middleware d'erreur n'est déclaré : Express renvoie sa page par défaut avec la pile d'appels (hors NODE_ENV=production) et rien n'est journalisé",
+      "fix": "Ajouter après les routes `app.use(function (err, req, res, next) { console.error(err); res.status(500).render('erreur'); });`",
+      "refs": [
+        "CWE-209",
+        "CWE-755"
+      ],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "quality.gestionnaire_erreurs_absent-0001",
+      "effort": "S"
+    },
+    {
+      "axis": "qualite",
+      "check_id": "quality.tests_absents",
+      "severity": "majeure",
+      "file": "package.json",
+      "line": 6,
+      "evidence": "\"scripts\": {",
+      "problem": "Aucun test automatisé (ni fichier de test, ni script `npm test`) : chaque modification peut casser une fonctionnalité sans que personne ne le voie",
+      "fix": "Ajouter des tests (ex. `tests/app.test.js` avec `node:test` et `supertest`) et le script `\"test\": \"node --test tests/\"`",
+      "refs": [],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "quality.tests_absents-0001",
+      "effort": "L"
+    },
+    {
+      "axis": "qualite",
+      "check_id": "quality.linter_absent",
+      "severity": "mineure",
+      "file": "package.json",
+      "line": 6,
+      "evidence": "\"scripts\": {",
+      "problem": "Aucun linter ni formateur configuré : style incohérent et erreurs simples (variables inutilisées, `==`, promesses oubliées) non détectées",
+      "fix": "`npm i -D eslint` puis `npx eslint --init`, et ajouter le script `\"lint\": \"eslint .\"`",
+      "refs": [],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "quality.linter_absent-0001",
+      "effort": "S"
+    },
+    {
+      "axis": "qualite",
+      "check_id": "quality.engines_absent",
+      "severity": "mineure",
+      "file": "package.json",
+      "line": 2,
+      "evidence": "\"name\": \"covoit-campus\",",
+      "problem": "Version de Node non déclarée : l'application peut être lancée sur une version incompatible ou plus maintenue",
+      "fix": "Ajouter `\"engines\": { \"node\": \">=20\" }` (et un fichier `.nvmrc`)",
+      "refs": [],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "quality.engines_absent-0001",
+      "effort": "S"
+    },
+    {
+      "axis": "qualite",
+      "check_id": "quality.dependance_obsolete",
+      "severity": "mineure",
+      "file": "package.json",
+      "line": 15,
+      "evidence": "\"moment\": \"2.29.3\",",
+      "problem": "La bibliothèque `moment` est en mode maintenance depuis 2020 (lourde, objets mutables) : plus d'évolutions ni de correctifs à attendre",
+      "fix": "Remplacer par `Intl.DateTimeFormat` natif, `date-fns` ou `dayjs`",
+      "refs": [],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "quality.dependance_obsolete-0001",
+      "effort": "M"
+    },
+    {
+      "axis": "qualite",
+      "check_id": "quality.route_inexistante",
+      "severity": "critique",
+      "file": "public/js/carte.js",
+      "line": 18,
+      "evidence": "fetch(\"/api/reserver/\" + id, { method: \"POST\" }).then(function () { location.reload(); });",
+      "problem": "Le front appelle `POST /api/reserver/…` mais aucune route Express ne correspond : la fonctionnalité ne marche pas (404) et le code est mort",
+      "fix": "Déclarer la route côté serveur (ex. `router.post('/api/reserver/:id', ...)`) ou supprimer l'appel et le bouton qui le déclenche",
+      "refs": [],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "quality.route_inexistante-0001",
+      "effort": "S"
+    },
+    {
+      "axis": "securite",
+      "check_id": "secu.helmet_absent",
+      "severity": "majeure",
+      "file": "server.js",
+      "line": 8,
+      "evidence": "const app = express();",
+      "problem": "Application Express sans helmet : en-têtes de sécurité absents (CSP, X-Frame-Options, HSTS, nosniff) et X-Powered-By exposé",
+      "fix": "npm i helmet, puis `app.use(helmet())` juste après la création de l'application",
+      "refs": [
+        "OWASP A05",
+        "CWE-693"
+      ],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "secu.helmet_absent-0001",
+      "effort": "S"
+    },
+    {
+      "axis": "securite",
+      "check_id": "secu.cookie_session",
+      "severity": "majeure",
+      "file": "server.js",
+      "line": 17,
+      "evidence": "cookie: { secure: false, httpOnly: false },",
+      "problem": "Cookie sans HttpOnly : un script injecté (XSS) peut lire et voler le cookie de session",
+      "fix": "Mettre `httpOnly: true` (valeur par défaut d'express-session : supprimer la ligne)",
+      "refs": [
+        "CWE-1004",
+        "CWE-614",
+        "OWASP A05"
+      ],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "secu.cookie_session-0001",
+      "effort": "S"
+    },
+    {
+      "axis": "securite",
+      "check_id": "secu.static_racine",
+      "severity": "critique",
+      "file": "server.js",
+      "line": 12,
+      "evidence": "app.use(express.static(__dirname));",
+      "problem": "express.static sert la racine du projet : .env, base SQLite, code serveur et package.json sont téléchargeables",
+      "fix": "Servir uniquement le dossier public : `app.use(express.static(path.join(__dirname, 'public')))`",
+      "refs": [
+        "CWE-538",
+        "OWASP A05"
+      ],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "secu.static_racine-0001",
+      "effort": "S"
+    },
+    {
+      "axis": "securite",
+      "check_id": "secu.injection_sql",
+      "severity": "critique",
+      "file": "routes/trajets.js",
+      "line": 18,
+      "evidence": "\"WHERE t.depart LIKE '%\" + ville + \"%' ORDER BY t.date\";",
+      "problem": "Requête SQL construite par concaténation de `ville` (donnée de la requête HTTP) : injection SQL possible",
+      "fix": "Utiliser une requête paramétrée : placeholder `?` dans le SQL et la valeur dans le tableau de paramètres (pour LIKE : `LIKE ?` avec `'%' + valeur + '%'` en paramètre)",
+      "refs": [
+        "CWE-89",
+        "OWASP A03"
+      ],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "secu.injection_sql-0001",
+      "effort": "S"
+    },
+    {
+      "axis": "securite",
+      "check_id": "secu.eval",
+      "severity": "critique",
+      "file": "routes/trajets.js",
+      "line": 23,
+      "evidence": "liste = lignes.filter(function (trajet) { return eval(req.query.filtre); });",
+      "problem": "eval() exécute du code fourni par l'utilisateur : exécution de code arbitraire sur le serveur",
+      "fix": "Supprimer eval : remplacer par JSON.parse, une table de fonctions autorisées ou des filtres explicites (ex. comparer des champs connus)",
+      "refs": [
+        "CWE-95",
+        "OWASP A03"
+      ],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "secu.eval-0001",
+      "effort": "S"
+    },
+    {
+      "axis": "securite",
+      "check_id": "secu.xss_ejs",
+      "severity": "critique",
+      "file": "views/trajet.ejs",
+      "line": 22,
+      "evidence": "<p><%- c.texte %></p>",
+      "problem": "`<%- c.texte %>` affiche la valeur sans échappement HTML : XSS stockée/réfléchie si elle vient d'un utilisateur",
+      "fix": "Remplacer par `<%= c.texte %>` (échappé) ; si du HTML est voulu, le nettoyer avant avec DOMPurify/sanitize-html",
+      "refs": [
+        "CWE-79",
+        "OWASP A03"
+      ],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "secu.xss_ejs-0001",
+      "effort": "S"
+    },
+    {
+      "axis": "securite",
+      "check_id": "secu.hash_faible",
+      "severity": "critique",
+      "file": "routes/compte.js",
+      "line": 8,
+      "evidence": "return crypto.createHash(\"sha1\").update(mdp).digest(\"hex\");",
+      "problem": "Mots de passe hachés en SHA1 sans sel : cassables en quelques secondes (tables arc-en-ciel, GPU)",
+      "fix": "Utiliser bcrypt (`await bcrypt.hash(mdp, 12)` / `bcrypt.compare`) ou argon2id ; migrer les hash existants à la prochaine connexion",
+      "refs": [
+        "CWE-916",
+        "CWE-328",
+        "OWASP A02"
+      ],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "secu.hash_faible-0001",
+      "effort": "S"
+    },
+    {
+      "axis": "securite",
+      "check_id": "secu.alea_faible",
+      "severity": "majeure",
+      "file": "routes/compte.js",
+      "line": 22,
+      "evidence": "const jeton = Math.random().toString(36).slice(2, 10);",
+      "problem": "Jeton de sécurité généré avec Math.random() : valeur prédictible, un attaquant peut deviner le jeton (réinitialisation de mot de passe…)",
+      "fix": "Utiliser `crypto.randomBytes(32).toString('hex')` ou `crypto.randomUUID()`, et stocker le jeton haché avec une expiration",
+      "refs": [
+        "CWE-338",
+        "OWASP A02"
+      ],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "secu.alea_faible-0001",
+      "effort": "S"
+    },
+    {
+      "axis": "securite",
+      "check_id": "secu.env_commite",
+      "severity": "critique",
+      "file": ".env",
+      "line": null,
+      "evidence": ".env",
+      "problem": "Fichier .env versionné : ses secrets (SESSION_SECRET, GEOCODAGE_CLE) sont lisibles par toute personne ayant accès au dépôt et à son historique",
+      "fix": "Retirer le fichier (git rm --cached), ajouter `.env` au .gitignore, fournir un .env.example sans valeurs et révoquer/régénérer chaque secret exposé",
+      "refs": [
+        "CWE-540",
+        "OWASP A05"
+      ],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "secu.env_commite-0001",
+      "effort": "M"
+    },
+    {
+      "axis": "securite",
+      "check_id": "secu.secret_en_dur",
+      "severity": "critique",
+      "file": "server.js",
+      "line": 14,
+      "evidence": "secret: process.env.SESSION_SECRET || \"covoit-beaulieu-2024\",",
+      "problem": "Valeur de repli en dur pour SESSION_SECRET : si la variable manque, le secret publié dans le code est utilisé (jetons/sessions forgeables, accès aux services)",
+      "fix": "Lire la valeur depuis une variable d'environnement sans valeur par défaut (arrêter l'application si elle manque), puis révoquer et régénérer le secret exposé",
+      "refs": [
+        "CWE-798",
+        "OWASP A07"
+      ],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "secu.secret_en_dur-0001",
       "effort": "S"
     }
   ],
