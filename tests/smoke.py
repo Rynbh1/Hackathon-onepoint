@@ -22,6 +22,7 @@ assert "index.html:4" in (run_dir / "report.md").read_text(encoding="utf-8")
 evts = [json.loads(e) for e in (run_dir / "events.jsonl").read_text(encoding="utf-8").splitlines()]
 errors = [e for e in evts if e["status"] == "error"]
 assert not errors, f"checks en erreur : {errors}"
+assert not [e for e in evts if e["stage"] == "llm"], "mode static : aucun appel LLM attendu"
 
 try:
     Finding(axis="a11y", check_id="x", severity="grave", file="a", line=1, evidence="", problem="", fix="")

@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "audit-agent",
+          "rules": [
+            {
+              "id": "a11y.img_alt",
+              "name": "a11y_img_alt",
+              "shortDescription": {
+                "text": "Image sans attribut alt : aucune alternative textuelle pour les lecteurs d'écran"
+              },
+              "help": {
+                "text": "Ajouter alt=\"description utile\", ou alt=\"\" si l'image est purement décorative"
+              },
+              "properties": {
+                "tags": [
+                  "Accessibilité",
+                  "RGAA 1.1",
+                  "WCAG 1.1.1"
+                ],
+                "security-severity": "6.0"
+              }
+            },
+            {
+              "id": "green.requetes",
+              "name": "green_requetes",
+              "shortDescription": {
+                "text": "Après chaque réservation, la liste complète des créneaux est redemandée au serveur et reconstruite alors qu'un seul créneau a changé, ce qui renvoie toute la liste pour mettre à jour une seule ligne"
+              },
+              "help": {
+                "text": "Faire renvoyer par le POST de réservation le créneau mis à jour (places_restantes) et ne mettre à jour que l'élément `<li>` concerné, au lieu d'appeler chargerCreneaux()"
+              },
+              "properties": {
+                "tags": [
+                  "Green IT",
+                  "RGESN"
+                ],
+                "security-severity": "3.0"
+              }
+            }
+          ]
+        }
+      },
+      "automationDetails": {
+        "id": "20261204-144747-audit-05-piscine-union"
+      },
+      "results": [
+        {
+          "ruleId": "a11y.img_alt",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "Image sans attribut alt : aucune alternative textuelle pour les lecteurs d'écran Correction : Ajouter alt=\"description utile\", ou alt=\"\" si l'image est purement décorative"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "public/index.html",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 68,
+                  "snippet": {
+                    "text": "<img src=\"img/plan.svg\" width=\"480\" height=\"300\">"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "a11y.img_alt:public/index.html:<img src=\"img/plan.svg\" width=\"480\" height=\"300\">"
+          },
+          "properties": {
+            "axis": "a11y",
+            "severity": "majeure",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "S",
+            "refs": [
+              "RGAA 1.1",
+              "WCAG 1.1.1"
+            ]
+          }
+        },
+        {
+          "ruleId": "green.requetes",
+          "ruleIndex": 1,
+          "level": "note",
+          "message": {
+            "text": "Après chaque réservation, la liste complète des créneaux est redemandée au serveur et reconstruite alors qu'un seul créneau a changé, ce qui renvoie toute la liste pour mettre à jour une seule ligne Correction : Faire renvoyer par le POST de réservation le créneau mis à jour (places_restantes) et ne mettre à jour que l'élément `<li>` concerné, au lieu d'appeler chargerCreneaux()"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "public/js/app.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 52,
+                  "snippet": {
+                    "text": "chargerCreneaux();"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "green.requetes:public/js/app.js:chargerCreneaux();"
+          },
+          "properties": {
+            "axis": "green",
+            "severity": "mineure",
+            "confidence": 1.0,
+            "source": "claude",
+            "effort": "S",
+            "refs": [
+              "RGESN"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

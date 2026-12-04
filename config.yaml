@@ -2,6 +2,8 @@
 # Les seuils par défaut sont dans chaque check (params) : ici on ne fait que surcharger.
 
 mode: hybride              # hybride | local | cloud | static (sans LLM)
+planner: lecture           # Claude choisit les fichiers à auditer : lecture = il peut les ouvrir (Read/Grep/Glob),
+                           # claude = métadonnées seules ; simple = tous les fichiers, sans appel Claude
 models:
   local: qwen3.5:4b        # Ollama
   cloud: opus            # Claude (claude -p --model ...)
