@@ -798,7 +798,7 @@
         }
       },
       "automationDetails": {
-        "id": "20261204-162104-audit-finale-union"
+        "id": "20261204-162553-audit-finale-union"
       },
       "results": [
         {
@@ -3277,9 +3277,9 @@
         {
           "ruleId": "secu.controle_acces",
           "ruleIndex": 43,
-          "level": "note",
+          "level": "warning",
           "message": {
-            "text": "Le jeton de réinitialisation est stocké en clair et sans date d'expiration : quiconque lit la base peut réinitialiser le mot de passe d'un compte, et le jeton reste valable indéfiniment. Correction : Stocker un hash SHA-256 du jeton dans jeton_reinit, ajouter une colonne jeton_expire (maintenant + 30 min) et la vérifier puis vider le jeton lors de son utilisation."
+            "text": "Le jeton de réinitialisation est stocké en clair et sans date d'expiration : toute personne qui lit la base peut s'en servir, et il reste valable indéfiniment. Correction : Stocker uniquement le SHA-256 du jeton dans une colonne jeton_reinit_hash, avec une colonne jeton_expire = now + 15 min, et invalider le jeton après usage."
           },
           "locations": [
             {
@@ -3302,7 +3302,7 @@
           },
           "properties": {
             "axis": "securite",
-            "severity": "mineure",
+            "severity": "majeure",
             "confidence": 1.0,
             "source": "claude",
             "effort": "S",

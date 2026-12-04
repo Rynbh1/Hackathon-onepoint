@@ -89,7 +89,7 @@
         }
       },
       "automationDetails": {
-        "id": "20261204-162228-audit-05-piscine-union"
+        "id": "20261204-162636-audit-05-piscine-union"
       },
       "results": [
         {
@@ -321,6 +321,48 @@
             "axis": "securite",
             "severity": "majeure",
             "confidence": 1.0,
+            "source": "claude",
+            "effort": "S",
+            "refs": [
+              "OWASP A01",
+              "OWASP A07",
+              "CWE-639",
+              "CWE-862",
+              "CWE-307",
+              "CWE-352"
+            ]
+          }
+        },
+        {
+          "ruleId": "secu.controle_acces",
+          "ruleIndex": 3,
+          "level": "warning",
+          "message": {
+            "text": "La table reservations n'a pas de contrainte d'unicité sur (creneau_id, nageur_id). La base accepte donc les doubles réservations d'un même nageur sur un même créneau. Correction : Ajouter UNIQUE (creneau_id, nageur_id) à la définition de la table, ou créer un index : CREATE UNIQUE INDEX reservations_unique ON reservations(creneau_id, nageur_id)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "scripts/initialiser.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 7,
+                  "snippet": {
+                    "text": "CREATE TABLE IF NOT EXISTS reservations (id INTEGER PRIMARY KEY, creneau_id INTEGER, nageur_id INTEGER);"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "secu.controle_acces:scripts/initialiser.js:CREATE TABLE IF NOT EXISTS reservations (id INTEGER PRIMARY KEY, creneau_id INTEGER, nageur_id INTEGER);"
+          },
+          "properties": {
+            "axis": "securite",
+            "severity": "majeure",
+            "confidence": 0.9,
             "source": "claude",
             "effort": "S",
             "refs": [

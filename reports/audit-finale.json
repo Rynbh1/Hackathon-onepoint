@@ -1,20 +1,20 @@
 {
   "meta": {
     "repo": "audit-finale",
-    "run_id": "20261204-162104-audit-finale-union",
-    "mode": "hybride",
+    "run_id": "20261204-162553-audit-finale-union",
+    "mode": "cloud",
     "sources": [
-      "20261204-161746-audit-finale-f519",
-      "20261204-161929-audit-finale-00b3"
+      "20261204-162416-audit-finale-e96d",
+      "20261204-162423-audit-finale-6932"
     ]
   },
   "summary": {
     "grade": "E",
-    "penalty": 232,
+    "penalty": 234,
     "total": 70,
     "critique": 10,
-    "majeure": 36,
-    "mineure": 24,
+    "majeure": 37,
+    "mineure": 23,
     "axes": {
       "a11y": {
         "grade": "E",
@@ -25,10 +25,10 @@
       },
       "securite": {
         "grade": "E",
-        "penalty": 103,
+        "penalty": 105,
         "critique": 8,
-        "majeure": 7,
-        "mineure": 2
+        "majeure": 8,
+        "mineure": 1
       },
       "green": {
         "grade": "D",
@@ -1320,12 +1320,12 @@
     {
       "axis": "securite",
       "check_id": "secu.controle_acces",
-      "severity": "mineure",
+      "severity": "majeure",
       "file": "routes/compte.js",
       "line": 23,
       "evidence": "db.run(\"UPDATE membres SET jeton_reinit = ? WHERE email = ?\", [jeton, req.body.email]);",
-      "problem": "Le jeton de réinitialisation est stocké en clair et sans date d'expiration : quiconque lit la base peut réinitialiser le mot de passe d'un compte, et le jeton reste valable indéfiniment.",
-      "fix": "Stocker un hash SHA-256 du jeton dans jeton_reinit, ajouter une colonne jeton_expire (maintenant + 30 min) et la vérifier puis vider le jeton lors de son utilisation.",
+      "problem": "Le jeton de réinitialisation est stocké en clair et sans date d'expiration : toute personne qui lit la base peut s'en servir, et il reste valable indéfiniment.",
+      "fix": "Stocker uniquement le SHA-256 du jeton dans une colonne jeton_reinit_hash, avec une colonne jeton_expire = now + 15 min, et invalider le jeton après usage.",
       "refs": [
         "OWASP A01",
         "OWASP A07",

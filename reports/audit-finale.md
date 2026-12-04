@@ -1,10 +1,10 @@
 # Rapport d'audit — audit-finale
 
-<sub>04/12/2026 16:21 · run `20261204-162104-audit-finale-union` · mode `hybride` · 70 constats · note E · modèles `opus`</sub>
+<sub>04/12/2026 16:25 · run `20261204-162553-audit-finale-union` · mode `cloud` · 70 constats · note E · modèles `opus`</sub>
 
 ## Résumé
 
-**Note globale : E.** 70 constats vérifiés : 10 critiques, 36 majeurs, 24 mineurs.
+**Note globale : E.** 70 constats vérifiés : 10 critiques, 37 majeurs, 23 mineurs.
 Axes prioritaires : Accessibilité (E), Sécurité (E), Green IT (D), Qualité du code (E), Vie privée / RGPD (D).
 
 À corriger avant toute mise en ligne :
@@ -17,13 +17,13 @@ Axes prioritaires : Accessibilité (E), Sécurité (E), Green IT (D), Qualité d
 | Axe | Note | 🔴 critique | 🟠 majeure | 🟡 mineure | Total |
 |---|:-:|:-:|:-:|:-:|:-:|
 | Accessibilité | **E** | 0 | 12 | 3 | 15 |
-| Sécurité | **E** | 8 | 7 | 2 | 17 |
+| Sécurité | **E** | 8 | 8 | 1 | 17 |
 | Green IT | **D** | 0 | 6 | 10 | 16 |
 | Qualité du code | **E** | 1 | 8 | 6 | 15 |
 | Vie privée / RGPD | **D** | 1 | 3 | 3 | 7 |
 | Maintenabilité / DevOps | — | · | · | · | non audité |
 | Bonnes pratiques web / SEO | — | · | · | · | non audité |
-| **Total** | **E** | **10** | **36** | **24** | **70** |
+| **Total** | **E** | **10** | **37** | **23** | **70** |
 
 ## Quick wins
 
@@ -150,6 +150,10 @@ Corrections de moins d'une heure (effort S) sur des constats critiques ou majeur
   - Extrait : `const jeton = Math.random().toString(36).slice(2, 10);`
   - Correction : Utiliser `crypto.randomBytes(32).toString('hex')` ou `crypto.randomUUID()`, et stocker le jeton haché avec une expiration
   - <sub>effort S · analyse statique · CWE-338, OWASP A02</sub>
+- 🟠 **majeure** `routes/compte.js:23` — Le jeton de réinitialisation est stocké en clair et sans date d'expiration : toute personne qui lit la base peut s'en servir, et il reste valable indéfiniment.
+  - Extrait : `db.run("UPDATE membres SET jeton_reinit = ? WHERE email = ?", [jeton, req.body.email]);`
+  - Correction : Stocker uniquement le SHA-256 du jeton dans une colonne jeton_reinit_hash, avec une colonne jeton_expire = now + 15 min, et invalider le jeton après usage.
+  - <sub>effort S · Claude · OWASP A01, OWASP A07, CWE-639, CWE-862, CWE-307, CWE-352</sub>
 - 🟠 **majeure** `routes/compte.js:27` — L'authentification repose sur un cookie de session et aucune protection CSRF n'existe : un site tiers peut faire soumettre ce formulaire POST par le navigateur d'une victime connectée et modifier un profil.
   - Extrait : `router.post("/:id/profil", function (req, res, next) {`
   - Correction : Ajouter un middleware CSRF (jeton synchronisé, par exemple csrf-sync ou csurf) sur les routes POST, avec le jeton inséré dans chaque formulaire et vérifié côté serveur.
@@ -169,10 +173,6 @@ Corrections de moins d'une heure (effort S) sur des constats critiques ou majeur
 - 🟡 **mineure** `routes/compte.js:16` — La session stocke toute la ligne membres (SELECT *), y compris mot_de_passe (le hash) et jeton_reinit. Ces secrets sont donc dans le store de session et exposés via res.locals.membre aux vues.
   - Extrait : `req.session.membre = membre;`
   - Correction : Ne stocker que les champs utiles : req.session.membre = { id: membre.id, prenom: membre.prenom, email: membre.email }.
-  - <sub>effort S · Claude · OWASP A01, OWASP A07, CWE-639, CWE-862, CWE-307, CWE-352</sub>
-- 🟡 **mineure** `routes/compte.js:23` — Le jeton de réinitialisation est stocké en clair et sans date d'expiration : quiconque lit la base peut réinitialiser le mot de passe d'un compte, et le jeton reste valable indéfiniment.
-  - Extrait : `db.run("UPDATE membres SET jeton_reinit = ? WHERE email = ?", [jeton, req.body.email]);`
-  - Correction : Stocker un hash SHA-256 du jeton dans jeton_reinit, ajouter une colonne jeton_expire (maintenant + 30 min) et la vérifier puis vider le jeton lors de son utilisation.
   - <sub>effort S · Claude · OWASP A01, OWASP A07, CWE-639, CWE-862, CWE-307, CWE-352</sub>
 
 ## Green IT — note D
@@ -334,16 +334,16 @@ Corrections de moins d'une heure (effort S) sur des constats critiques ou majeur
 
 ## Méthode et coût de l'audit
 
-- Run `20261204-162104-audit-finale-union`, mode `hybride`, union de 2 runs, 97 checks exécutés, 197 s.
+- Run `20261204-162553-audit-finale-union`, mode `cloud`, union de 2 runs, 97 checks exécutés, 96 s.
 - Planificateur (claude) : 1 tâche(s) LLM sur 4 fichier(s).
 - Sources des constats retenus : analyse statique 55, Claude 15.
 - Vérification : chaque extrait cité est recherché à sa ligne (± 3) ; 0 constat rejeté(s) faute de preuve, 1 doublon fusionné(s), 31 revu(s) par `opus` dont 1 écarté(s) comme faux positif(s).
 
 | Modèle | Exécution | Rôle | Appels | Tokens entrée | Tokens sortie | Temps | Coût |
 |---|---|---|:-:|--:|--:|--:|--:|
-| `opus` | cloud (Claude) | checks, planification, vérification | 75 | 944 055 | 47 657 | 529 s | 2.500 $ |
+| `opus` | cloud (Claude) | checks, planification, vérification | 38 | 484 515 | 23 336 | 262 s | 1.206 $ |
 
-- coût API ≈ 2.50 $ · empreinte estimée ≈ 297.51 g CO₂e (hypothèses dans `report/scoring.py`).
+- coût API ≈ 1.21 $ · empreinte estimée ≈ 152.36 g CO₂e (hypothèses dans `report/scoring.py`).
 - Score : Pénalité = 10 × critiques + 3 × majeures + mineures. A = 0, B ≤ 4, C ≤ 12, D ≤ 30, E au-delà ; une seule critique plafonne la note à D.
 - Note globale : moyenne des notes des axes audités, arrondie vers la moins bonne.
 - Effort : S = moins d'une heure, M = une demi-journée, L = chantier de plusieurs jours.

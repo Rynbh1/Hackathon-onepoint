@@ -10,10 +10,10 @@ python audit.py ../audit-finale          # une commande, un rapport
 
 | Rapport | Constats | 🔴 critiques | 🟠 majeurs | 🟡 mineurs | Note |
 |---|:-:|:-:|:-:|:-:|:-:|
-| [reports/audit-finale.md](reports/audit-finale.md) (+ `.json`, `.sarif`) | 70 | 10 | 36 | 24 | E |
-| [reports/audit-05-piscine.md](reports/audit-05-piscine.md) (+ `.json`, `.sarif`) | 6 | 0 | 4 | 2 | B |
+| [reports/audit-finale.md](reports/audit-finale.md) (+ `.json`, `.sarif`) | 70 | 10 | 37 | 23 | E |
+| [reports/audit-05-piscine.md](reports/audit-05-piscine.md) (+ `.json`, `.sarif`) | 7 | 0 | 5 | 2 | B |
 
-Chacun est l'union de deux runs complets en mode hybride, avec revérification des preuves (voir [Choix 8](#8-union-de-deux-runs)).
+Chacun est l'union de deux runs complets en mode `cloud` (`python -m report.deliver --mode cloud`), avec revérification des preuves (voir [Choix 8](#8-union-de-deux-runs)). Pour les livrables, la qualité prime sur le coût : Claude traite aussi les questions fermées confiées au 4B en mode hybride. Le mode par défaut de l'outil reste `hybride`.
 
 ## Sommaire
 
@@ -360,7 +360,7 @@ La matrice de confusion par axe apparie les constats aux défauts attendus par p
 
 *Sur les défauts trouvés uniquement.*
 
-*Run `20261204-162228-audit-00-echauffement-153f` (pipeline complet après fusion de toutes les branches, `a11y.rendu`, `secu.controle_acces` et mémoire compris), mode hybride.*
+*Run `20261204-162636-audit-00-echauffement-c317` (pipeline complet après fusion de toutes les branches, `a11y.rendu`, `secu.controle_acces` et mémoire compris), mode `cloud`, comme les livrables.*
 
 Lecture : les 3 défauts manqués sont un contraste (`style.css:78`), le SRI du CDN jQuery et Google Maps chargé sans consentement. Les 3 « faux positifs » sont des constats réels sur `index.html:9` (jQuery non minifié, script bloquant, IP transmise au CDN) que la vérité terrain range dans un seul défaut ou en optionnel : la précision réelle est meilleure que 84 %.
 <!-- METRICS:END -->

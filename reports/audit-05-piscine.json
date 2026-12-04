@@ -1,19 +1,19 @@
 {
   "meta": {
     "repo": "audit-05-piscine",
-    "run_id": "20261204-162228-audit-05-piscine-union",
-    "mode": "hybride",
+    "run_id": "20261204-162636-audit-05-piscine-union",
+    "mode": "cloud",
     "sources": [
-      "20261204-162104-audit-05-piscine-31b8",
-      "20261204-162148-audit-05-piscine-3853"
+      "20261204-162553-audit-05-piscine-e1b7",
+      "20261204-162559-audit-05-piscine-93d3"
     ]
   },
   "summary": {
     "grade": "B",
-    "penalty": 14,
-    "total": 6,
+    "penalty": 17,
+    "total": 7,
     "critique": 0,
-    "majeure": 4,
+    "majeure": 5,
     "mineure": 2,
     "axes": {
       "a11y": {
@@ -25,9 +25,9 @@
       },
       "securite": {
         "grade": "C",
-        "penalty": 6,
+        "penalty": 9,
         "critique": 0,
-        "majeure": 2,
+        "majeure": 3,
         "mineure": 0
       },
       "green": {
@@ -193,6 +193,29 @@
       "source": "claude",
       "status": "verified",
       "id": "secu.controle_acces-0002",
+      "effort": "S"
+    },
+    {
+      "axis": "securite",
+      "check_id": "secu.controle_acces",
+      "severity": "majeure",
+      "file": "scripts/initialiser.js",
+      "line": 7,
+      "evidence": "CREATE TABLE IF NOT EXISTS reservations (id INTEGER PRIMARY KEY, creneau_id INTEGER, nageur_id INTEGER);",
+      "problem": "La table reservations n'a pas de contrainte d'unicité sur (creneau_id, nageur_id). La base accepte donc les doubles réservations d'un même nageur sur un même créneau.",
+      "fix": "Ajouter UNIQUE (creneau_id, nageur_id) à la définition de la table, ou créer un index : CREATE UNIQUE INDEX reservations_unique ON reservations(creneau_id, nageur_id).",
+      "refs": [
+        "OWASP A01",
+        "OWASP A07",
+        "CWE-639",
+        "CWE-862",
+        "CWE-307",
+        "CWE-352"
+      ],
+      "confidence": 0.9,
+      "source": "claude",
+      "status": "verified",
+      "id": "secu.controle_acces-0003",
       "effort": "S"
     }
   ],
