@@ -1,7 +1,7 @@
 """CLI de l'agent d'audit — chemin A.
 
 python audit.py <dépôt> [--mode hybride|local|cloud|static] [--axes a11y,securite] [--out reports/audit-finale.md]
-                         [--no-memory] [--forget] [--critique N]
+                         [--no-memory] [--forget] [--critique N] [--critic same|cloud]
 """
 from __future__ import annotations
 
@@ -44,6 +44,8 @@ def main(argv: list[str] | None = None) -> Path:
     p.add_argument("--forget", action="store_true", help="effacer la mémoire de ce dépôt avant le run")
     p.add_argument("--critique", type=int, metavar="N",
                    help="tours d'autocritique des réponses LLM (défaut : config self_critique.rounds)")
+    p.add_argument("--critic", metavar="same|cloud|MODELE",
+                   help="qui relit : le modèle lui-même, Claude pour le 4B, ou un modèle nommé")
     args = p.parse_args(argv)
 
     if not args.repo.is_dir():
@@ -55,6 +57,8 @@ def main(argv: list[str] | None = None) -> Path:
     repo = args.repo.resolve()
     if args.critique is not None:
         config["self_critique"] = {**(config.get("self_critique") or {}), "rounds": max(args.critique, 0)}
+    if args.critic:
+        config["self_critique"] = {**(config.get("self_critique") or {}), "critic": args.critic}
     llm.ollama.SLOTS = threading.Semaphore(config.get("ollama_parallel", 2))
     mode = args.mode or config.get("mode", "hybride")
     if mode == "static":  # aucun LLM, revue Claude du vérificateur (chemin D) comprise

@@ -13,7 +13,11 @@ Garde-fous :
   la critique peut retirer et corriger librement, mais pas halluciner ;
 - seules les réponses à constats sont critiquées : ni le planificateur, ni la revue du vérificateur.
 
-Réglage : config.yaml `self_critique: {rounds: n, backends: [ollama, claude]}` ou `audit.py --critique n`.
+Critique : par défaut le modèle se relit lui-même (critic: same). Avec critic: cloud, les réponses du 4B
+sont relues par Claude (models.cloud), qui peut aussi ouvrir les fichiers ; ignoré en mode local.
+
+Réglage : config.yaml `self_critique: {rounds: n, critic: same|cloud|<modèle>, backends: [...]}`
+ou `audit.py --critique n --critic cloud`.
 Chaque tour est un appel llm.ask (journalisé, mis en mémoire) et un événement "critique" dans events.jsonl.
 """
 from __future__ import annotations
@@ -24,7 +28,7 @@ import re
 PROMPT = """{task}
 
 ---
-AUTOCRITIQUE (tour {round}/{rounds}). Voici ta réponse précédente à la tâche ci-dessus :
+{header}
 {previous}
 
 Relis-la de façon critique, constat par constat, en regardant le code :
@@ -78,24 +82,36 @@ def _grounded(item: dict, code: dict[str, list[str]], files: list[str], slack: i
     return bool(ev) and ev in window
 
 
+HEADER_SELF = "AUTOCRITIQUE (tour {round}/{rounds}). Voici ta réponse précédente à la tâche ci-dessus :"
+HEADER_OTHER = ("RELECTURE (tour {round}/{rounds}). Un autre modèle, plus petit, a répondu à la tâche ci-dessus. "
+                "Tu es son relecteur : ses erreurs typiques sont des faux positifs, des sévérités mal calibrées "
+                "et des défauts manqués. Sa réponse :")
+
+
 def refine(answer: dict, *, task: str, model: str, schema: dict, files: list[str] | None, ctx,
-           task_id: str, ask, rounds: int, round_no: int = 1) -> dict:
-    """Autocritique récursive : rounds tours au plus, arrêt au point fixe."""
+           task_id: str, ask, rounds: int, round_no: int = 1, critic: str | None = None) -> dict:
+    """Critique récursive : rounds tours au plus, arrêt au point fixe.
+
+    model : le modèle qui a produit la réponse ; critic : celui qui la relit (défaut : le même).
+    Au tour 1 un critique externe relit l'autre modèle ; aux tours suivants il relit sa propre correction.
+    """
+    critic = critic or model
     if rounds - round_no < 0 or not isinstance(answer.get("findings"), list):
         return answer
     previous = answer["findings"]
-    prompt = PROMPT.format(task=task, round=round_no, rounds=rounds,
+    header = HEADER_OTHER if critic != model and round_no == 1 else HEADER_SELF
+    prompt = PROMPT.format(task=task, header=header.format(round=round_no, rounds=rounds),
                            previous=json.dumps({"findings": previous}, ensure_ascii=False, indent=1))
     try:
         # critique=0 : un tour de critique n'est pas lui-même critiqué (la récursion est ici, pas dans ask)
-        new = ask(prompt, model=model, schema=schema, files=files, ctx=ctx,
+        new = ask(prompt, model=critic, schema=schema, files=files, ctx=ctx,
                   task_id=f"{task_id}:critique{round_no}", critique=0)
     except Exception as e:  # LLMError ou autre : on garde la réponse précédente
-        ctx.emit(ctx.run_id, "critique", task_id, "error", model=model, round=round_no, error=repr(e)[:200])
+        ctx.emit(ctx.run_id, "critique", task_id, "error", model=critic, round=round_no, error=repr(e)[:200])
         return answer
     items = new.get("findings") if isinstance(new, dict) else None
     if not isinstance(items, list):
-        ctx.emit(ctx.run_id, "critique", task_id, "error", model=model, round=round_no, error="pas de liste findings")
+        ctx.emit(ctx.run_id, "critique", task_id, "error", model=critic, round=round_no, error="pas de liste findings")
         return answer
 
     code = _code_lines(ctx, files)
@@ -110,10 +126,13 @@ def refine(answer: dict, *, task: str, model: str, schema: dict, files: list[str
             dropped_new += 1  # ajout ou correction sans preuve dans le code : jeté
     after = signature(kept)
     fixed = after == before
-    ctx.emit(ctx.run_id, "critique", task_id, "ok", model=model, round=round_no,
+    ctx.emit(ctx.run_id, "critique", task_id, "ok", model=critic, author=model, round=round_no,
              n_before=len(previous), n_after=len(kept), removed=len(before - after), added=len(after - before),
              ungrounded=dropped_new, fixed_point=fixed)
+    # chaque constat porte le nom de son dernier relecteur : llm.doubt() n'escalade pas vers Claude
+    # une réponse que Claude vient de relire (sinon la cascade referait tout et jetterait la critique)
     if fixed:
-        return {**new, "findings": previous}
-    return refine({**new, "findings": kept}, task=task, model=model, schema=schema, files=files, ctx=ctx,
-                  task_id=task_id, ask=ask, rounds=rounds, round_no=round_no + 1)
+        return {**new, "findings": [{**it, "reviewed_by": critic} for it in previous]}
+    # la liste corrigée appartient désormais au critique : il la relit lui-même au tour suivant
+    return refine({**new, "findings": [{**it, "reviewed_by": critic} for it in kept]}, task=task, model=critic, schema=schema, files=files, ctx=ctx,
+                  task_id=task_id, ask=ask, rounds=rounds, round_no=round_no + 1, critic=critic)

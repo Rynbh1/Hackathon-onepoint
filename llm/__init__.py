@@ -50,14 +50,24 @@ def ask(prompt: str, *, model: str, schema: dict | None = None, files: list[str]
     - Mémoire (memory/) : même prompt, même modèle, mêmes fichiers inchangés -> la réponse déjà
       obtenue est relue sans appel (stage "memory" dans events.jsonl). Les échecs ne sont jamais mémorisés.
     - Autocritique (llm/critique.py) : une réponse à constats est relue par le même modèle, `critique` tours
-      au plus (défaut : config self_critique.rounds), jusqu'au point fixe.
+      au plus (défaut : config self_critique.rounds), jusqu'au point fixe ; relue par critic_model().
     """
     answer = _ask_once(prompt, model=model, schema=schema, files=files, ctx=ctx, task_id=task_id)
     rounds = critique_rounds(model, schema, ctx) if critique is None else critique
     if rounds > 0 and ctx:
         answer = _critique.refine(answer, task=prompt, model=model, schema=schema, files=files, ctx=ctx,
-                                  task_id=task_id, ask=ask, rounds=rounds)
+                                  task_id=task_id, ask=ask, rounds=rounds, critic=critic_model(model, ctx))
     return answer
+
+
+def critic_model(model: str, ctx) -> str:
+    """Qui relit la réponse de `model` : lui-même (same), Claude pour le 4B (cloud), ou un modèle nommé."""
+    critic = str((ctx.config.get("self_critique") or {}).get("critic", "same"))
+    if critic == "same" or ctx.mode == "local":  # local : jamais de cloud
+        return model
+    if critic == "cloud":
+        return model if is_claude(model) else ctx.config["models"]["cloud"]
+    return critic
 
 
 def critique_rounds(model: str, schema: dict | None, ctx) -> int:
@@ -145,7 +155,10 @@ def doubt(items: list, lines: list[str], confidence_min: float) -> str:
     """Raison d'escalader la réponse du 4B vers Claude, ou "" si elle est crédible.
 
     La sévérité n'est pas un critère ici : le vérificateur (chemin D) relit déjà critiques et majeures.
+    Réponse déjà relue par Claude (autocritique, critic: cloud) : pas d'escalade, Claude a déjà tranché.
     """
+    if items and all(isinstance(it, dict) and is_claude(str(it.get("reviewed_by", ""))) for it in items):
+        return ""
     for it in items:
         try:
             if float(it["confidence"]) < confidence_min:
