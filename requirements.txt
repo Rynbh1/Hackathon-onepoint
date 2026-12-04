@@ -1,0 +1,4 @@
+pyyaml>=6
+beautifulsoup4>=4.12   # chemin B : parsing HTML
+fastapi>=0.110         # chemin D : dashboard
+uvicorn>=0.29          # chemin D : dashboard

@@ -1,0 +1,88 @@
+"""CLI de l'agent d'audit — chemin A.
+
+python audit.py <dépôt> [--mode hybride] [--axes a11y,securite] [--out reports/audit-finale.md]
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+import uuid
+from collections import Counter
+from datetime import datetime
+from pathlib import Path
+
+import yaml
+
+import llm
+import report
+import verify
+from core import events, inventory, registry
+from core.contracts import AXES, Ctx
+
+ROOT = Path(__file__).resolve().parent
+
+
+def main(argv: list[str] | None = None) -> Path:
+    """Lance un audit et renvoie le dossier du run (runs/<run_id>/)."""
+    p = argparse.ArgumentParser(description="Agent d'audit de dépôts")
+    p.add_argument("repo", type=Path, help="dossier du dépôt à auditer (lecture seule)")
+    p.add_argument("--mode", choices=["local", "cloud", "hybride"], help="défaut : config.yaml")
+    p.add_argument("--axes", help=f"liste séparée par des virgules parmi : {','.join(AXES)}")
+    p.add_argument("--out", type=Path, help="copie du rapport, ex. reports/audit-finale.md")
+    p.add_argument("--config", type=Path, default=ROOT / "config.yaml")
+    args = p.parse_args(argv)
+
+    if not args.repo.is_dir():
+        p.error(f"depot introuvable : {args.repo}")
+    axes = args.axes.split(",") if args.axes else None
+    if axes and set(axes) - set(AXES):
+        p.error(f"axes inconnus : {sorted(set(axes) - set(AXES))}")
+    config = yaml.safe_load(args.config.read_text(encoding="utf-8")) or {}
+    repo = args.repo.resolve()
+    mode = args.mode or config.get("mode", "hybride")
+    run_id = f"{datetime.now():%Y%m%d-%H%M%S}-{repo.name}-{uuid.uuid4().hex[:4]}"
+    run_dir = events.RUNS_DIR / run_id
+    run_dir.mkdir(parents=True, exist_ok=True)
+    started = time.monotonic()
+
+    inv = inventory.scan(repo, config.get("exclude_dirs") or [])
+    events.emit(run_id, "inventory", n_files=len(inv["files"]), mode=mode, repo=str(repo))
+    ctx = Ctx(repo=repo, run_id=run_id, mode=mode, config=config, inventory=inv,
+              ask=llm.ask, emit=events.emit)
+
+    findings = []
+    for check in registry.load_checks(config, axes):
+        files = [f["path"] for f in inv["files"] if check.matches(f["path"])]
+        t = time.monotonic()
+        try:
+            out = check.run(files, ctx) if check.run else llm.run_llm_check(check, files, ctx)
+        except Exception as e:  # un check qui plante ne fait pas tomber le run
+            print(f"[!] check {check.id} en erreur : {e!r}", file=sys.stderr)
+            events.emit(run_id, "check", check.id, "error", error=repr(e))
+            continue
+        events.emit(run_id, "check", check.id, "ok", ms=int((time.monotonic() - t) * 1000),
+                    n_files=len(files), n_findings=len(out))
+        findings += out
+
+    findings = verify.verify(findings, ctx)
+    n = Counter()
+    for f in findings:
+        n[f.check_id] += 1
+        f.id = f"{f.check_id}-{n[f.check_id]:04d}"
+
+    (run_dir / "findings.json").write_text(
+        json.dumps([f.to_dict() for f in findings], ensure_ascii=False, indent=2), encoding="utf-8")
+    md = report.render(findings, {"repo": repo.name, "run_id": run_id, "mode": mode})
+    (run_dir / "report.md").write_text(md, encoding="utf-8")
+    if args.out:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(md, encoding="utf-8")
+    events.emit(run_id, "report", ms=int((time.monotonic() - started) * 1000), n_findings=len(findings))
+    print(f"{len(findings)} constats -> {run_dir / 'report.md'}")
+    return run_dir
+
+
+if __name__ == "__main__":
+    main()
