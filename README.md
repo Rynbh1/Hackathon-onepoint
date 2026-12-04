@@ -51,7 +51,7 @@ L'export **SARIF 2.1.0** s'importe dans GitHub Code Scanning et dans les IDE.
 
 ## Qualité mesurée sur audit-00 (vérité terrain)
 
-24 défauts relevés à la main dans [verify/groundtruth/audit-00-echauffement.json](verify/groundtruth/audit-00-echauffement.json) (19 obligatoires, 5 discutables). Un défaut est trouvé si un constat vérifié porte sur le même fichier et le même axe à ± 3 lignes.
+24 défauts relevés à la main par l'agent IA du chemin D (Claude), en lisant chaque fichier d'audit-00 avec la grille de [Doc/PROJET.md](Doc/PROJET.md) et le barème d'AGENTS.md, **avant** l'arrivée des checks des chemins B et C (donc sans se caler sur ce que l'outil trouve). Cette vérité terrain n'a pas été relue par un second annotateur : le découpage des défauts (une ligne peut en porter plusieurs) influe sur les chiffres. Fichier : [verify/groundtruth/audit-00-echauffement.json](verify/groundtruth/audit-00-echauffement.json) (19 obligatoires, 5 discutables). Un défaut est trouvé si un constat vérifié porte sur le même fichier et le même axe à ± 3 lignes.
 
 ```bash
 python -m verify.metrics runs/<run_id> --md      # tableaux + matrices de confusion
