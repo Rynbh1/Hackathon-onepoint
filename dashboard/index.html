@@ -89,7 +89,7 @@ async function loadRuns() {
   const runs = await api("/api/runs");
   $("#runs").innerHTML = runs.map(r => `
     <tr class="run ${r.id===current?'sel':''}" tabindex="0" data-id="${esc(r.id)}">
-      <td><b>${esc(r.repo)}</b><br><span class="muted">${esc(r.ts.slice(11,16))} · ${esc(r.mode)}</span></td>
+      <td><b>${esc(r.repo)}</b><br><span class="muted">${esc(r.ts.slice(11,16))} · ${esc(r.mode)}${r.models.length ? " · " + r.models.map(esc).join(", ") : ""}</span></td>
       <td>${grade(r.grade)}</td>
       <td><span class="sev-critique">${r.critique}</span> / <span class="sev-majeure">${r.majeure}</span> / <span class="sev-mineure">${r.mineure}</span></td>
       <td><input type="checkbox" class="cmp" value="${esc(r.id)}" aria-label="comparer ${esc(r.id)}"></td></tr>`).join("");
@@ -108,14 +108,16 @@ async function showRun(id) {
     return `<tr><td>${esc(label)}</td><td>${grade(a.grade)}</td><td>${a.critique}</td><td>${a.majeure}</td><td>${a.mineure}</td>
       <td><span class="bar" style="width:${Math.min(160, n*8)}px"></span> ${n}</td></tr>`;
   }).join("");
-  const tok = x => (x.tokens_in + x.tokens_out).toLocaleString("fr");
   const head = `<section><h2>${esc(id)}</h2>
     <div class="kpis">
       <div class="kpi"><small>Note</small><b>${grade(s.grade)}</b></div>
       <div class="kpi"><small>Constats</small><b>${s.total}</b></div>
       <div class="kpi"><small>Rejetés</small><b>${d.findings.filter(f => f.status==="rejected").length}</b></div>
-      <div class="kpi"><small>Local · ${c.local.calls} appels</small><b>${tok(c.local)}</b><small>tokens</small></div>
-      <div class="kpi"><small>Cloud · ${c.cloud.calls} appels</small><b>${tok(c.cloud)}</b><small>tokens</small></div>
+      ${Object.entries(c.models).map(([name, m]) => `<div class="kpi" title="${esc(m.tasks.join(", "))}">
+        <small>${m.side === "local" ? "Local" : "Cloud"} · <code>${esc(name)}</code></small>
+        <b>${(m.tokens_in + m.tokens_out).toLocaleString("fr")}</b>
+        <small>tokens · ${m.calls} appel(s)${m.errors ? ` · ${m.errors} échec(s)` : ""}${m.usd ? ` · ${m.usd.toFixed(3)} $` : ""}</small></div>`).join("")
+        || `<div class="kpi"><small>Modèles</small><b>—</b><small>analyse statique seule</small></div>`}
       <div class="kpi"><small>Durée</small><b>${c.seconds} s</b></div>
       <div class="kpi"><small>CO₂e estimé</small><b>${c.co2_g} g</b>${c.usd ? `<small>${c.usd.toFixed(3)} $</small>` : ""}</div>
     </div>

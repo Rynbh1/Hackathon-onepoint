@@ -168,24 +168,31 @@ def _method(findings: list, meta: dict, c: dict) -> list[str]:
     v = c.get("verify") or {}
     rejected = sum(f.status == "rejected" for f in findings)
     by_source = Counter(f.source for f in findings if f.status != "rejected")
+    reviewers = [f"`{n}`" for n, m in c["models"].items() if "vérification" in m["tasks"]]
+    reviewer = ", ".join(reviewers) or "Claude"
     out = ["## Méthode et coût de l'audit", "",
            f"- Run `{meta.get('run_id', '?')}`, mode `{meta.get('mode', '?')}`, "
-           f"{c['checks']} checks exécutés" + (f" ({c['check_errors']} en erreur)" if c["check_errors"] else "")
+           f"{_n(c['checks'], 'check')} exécuté{'s' if c['checks'] > 1 else ''}" + (f" ({c['check_errors']} en erreur)" if c["check_errors"] else "")
            + (f", {c['seconds']} s" if c["seconds"] else "") + ".",
            "- Sources des constats retenus : " + (", ".join(
                f"{SOURCE.get(s, s)} {n}" for s, n in by_source.most_common()) or "aucun") + ".",
            f"- Vérification : chaque extrait cité est recherché à sa ligne (± 3) ; "
            f"{_n(v.get('proof_rejected') or 0, 'constat')} rejeté(s) faute de preuve, "
-           f"{_n(v.get('duplicates') or 0, 'doublon')} fusionné(s), {v.get('reviewed') or 0} revu(s) par Claude "
+           f"{_n(v.get('duplicates') or 0, 'doublon')} fusionné(s), {v.get('reviewed') or 0} revu(s) par {reviewer} "
            f"dont {v.get('claude_rejected') or 0} écarté(s) comme faux positif(s)"
            + (f" ({rejected} rejetés au total)." if rejected else "."),
            ]
-    lc, cc = c["local"], c["cloud"]
-    if lc["calls"] or cc["calls"]:
-        out += ["", "| Modèle | Appels | Tokens entrée | Tokens sortie | Temps |", "|---|---|---|---|---|",
-                f"| Local (qwen) | {lc['calls']} | {lc['tokens_in']:,} | {lc['tokens_out']:,} | {lc['ms'] // 1000} s |".replace(",", " "),
-                f"| Cloud (Claude) | {cc['calls']} | {cc['tokens_in']:,} | {cc['tokens_out']:,} | {cc['ms'] // 1000} s |".replace(",", " "),
-                ""]
+    if c["models"]:
+        fmt = lambda n: f"{n:,}".replace(",", " ")  # noqa: E731
+        out += ["", "| Modèle | Exécution | Rôle | Appels | Tokens entrée | Tokens sortie | Temps | Coût |",
+                "|---|---|---|:-:|--:|--:|--:|--:|"]
+        for name, m in sorted(c["models"].items(), key=lambda kv: (kv[1]["side"] != "local", kv[0])):
+            where = "local (Ollama)" if m["side"] == "local" else "cloud (Claude)"
+            err = f" ({m['errors']} en échec)" if m["errors"] else ""
+            usd = f"{m['usd']:.3f} $" if m["usd"] else ("0 $" if m["side"] == "local" else "—")
+            out.append(f"| `{name}` | {where} | {', '.join(sorted(m['tasks']))} | {m['calls']}{err} | "
+                       f"{fmt(m['tokens_in'])} | {fmt(m['tokens_out'])} | {m['ms'] // 1000} s | {usd} |")
+        out.append("")
         extra = f"coût API ≈ {c['usd']:.2f} $ · " if c["usd"] else ""
         out.append(f"- {extra}empreinte estimée ≈ {c['co2_g']} g CO₂e (hypothèses dans `report/scoring.py`).")
     out += [f"- Score : {GRADE_TEXT}",
@@ -207,7 +214,9 @@ def render(findings: list, meta: dict) -> str:
 
     out = [f"# Rapport d'audit — {meta['repo']}", "",
            f"<sub>{date} · run `{meta.get('run_id', '?')}` · mode `{meta.get('mode', '?')}` · "
-           f"{_n(len(kept), 'constat')} · note {summary['grade']}</sub>", "",
+           f"{_n(len(kept), 'constat')} · note {summary['grade']}"
+           + (f" · modèles {', '.join(f'`{m}`' for m in c['models'])}" if c["models"] else " · analyse statique seule")
+           + "</sub>", "",
            "## Résumé", ""]
     out += _executive(kept, summary) + [""]
     out += ["| Axe | Note | 🔴 critique | 🟠 majeure | 🟡 mineure | Total |", "|---|:-:|:-:|:-:|:-:|:-:|"]

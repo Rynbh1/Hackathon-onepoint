@@ -67,6 +67,7 @@ def cost(run_id: str) -> dict:
     path = events.RUNS_DIR / run_id / "events.jsonl"
     c = {"local": {"calls": 0, "tokens_in": 0, "tokens_out": 0, "ms": 0},
          "cloud": {"calls": 0, "tokens_in": 0, "tokens_out": 0, "ms": 0},
+         "models": {},  # détail par modèle réellement appelé : {nom: {backend, calls, tokens, ms, usd, errors}}
          "usd": 0.0, "seconds": 0, "checks": 0, "check_errors": 0, "verify": {},
          "axes_checked": set()}
     if not path.is_file():
@@ -93,6 +94,19 @@ def cost(run_id: str) -> dict:
             side["tokens_in"] += int(e.get("tokens_in") or 0)
             side["tokens_out"] += int(e.get("tokens_out") or 0)
             side["ms"] += int(e.get("ms") or 0)
+            name = e.get("model") or "?"
+            m = c["models"].setdefault(name, {"backend": e.get("backend") or ("ollama" if local else "claude"),
+                                              "side": "local" if local else "cloud", "calls": 0,
+                                              "tokens_in": 0, "tokens_out": 0, "ms": 0, "usd": 0.0,
+                                              "errors": 0, "tasks": set()})
+            m["calls"] += 1
+            m["tokens_in"] += int(e.get("tokens_in") or 0)
+            m["tokens_out"] += int(e.get("tokens_out") or 0)
+            m["ms"] += int(e.get("ms") or 0)
+            m["usd"] += float(e.get("cost_usd") or 0)
+            m["errors"] += e.get("status") == "error"
+            task = (e.get("task_id") or "").split(":")[0]  # "verify:secu.xss" -> "verify"
+            m["tasks"].add("vérification" if task == "verify" else "checks")
         c["usd"] += float(e.get("cost_usd") or 0)
     try:
         t0 = datetime.fromisoformat(evts[0]["ts"])

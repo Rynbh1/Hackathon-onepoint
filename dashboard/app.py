@@ -101,7 +101,7 @@ def runs():
             **{sev: s.get(sev, 0) for sev in ("critique", "majeure", "mineure")},
             "local_tokens": c["local"]["tokens_in"] + c["local"]["tokens_out"],
             "cloud_tokens": c["cloud"]["tokens_in"] + c["cloud"]["tokens_out"],
-            "usd": round(c["usd"], 4), "co2_g": c["co2_g"],
+            "usd": round(c["usd"], 4), "co2_g": c["co2_g"], "models": sorted(c["models"]),
         })
     return out
 
@@ -115,6 +115,8 @@ def run_detail(run_id: str):
         f["false_positive"] = bool(fb.get(f.get("id"), {}).get("false_positive"))
     c = cost(run_id)
     c["axes_checked"] = sorted(c["axes_checked"])
+    for m in c["models"].values():
+        m["tasks"] = sorted(m["tasks"])
     kept = [Finding(**{k: v for k, v in f.items() if k != "false_positive"})
             for f in fs if f.get("status") != "rejected"]
     return {"id": run_id, "findings": fs, "events": _events(d), "cost": c,
