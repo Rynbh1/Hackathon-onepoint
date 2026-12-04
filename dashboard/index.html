@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent d'audit — dashboard</title>
+<style>
+  :root { --bg:#f6f5f2; --card:#fff; --ink:#1d1d1b; --muted:#5f5d58; --line:#dedbd4;
+          --crit:#b3261e; --maj:#a15c00; --min:#6b6b00; --ok:#1e6b3a; --accent:#2b4c9a; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui, sans-serif; background:var(--bg); color:var(--ink); }
+  header { padding:14px 24px; background:var(--ink); color:#fff; display:flex; gap:16px; align-items:baseline; }
+  header h1 { font-size:18px; margin:0; }
+  header span { color:#c9c7c1; font-size:13px; }
+  main { display:grid; grid-template-columns: 360px 1fr; gap:16px; padding:16px 24px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin-bottom:16px; }
+  h2 { font-size:15px; margin:0 0 10px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:6px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; }
+  tr.run { cursor:pointer; } tr.run:hover, tr.run.sel { background:#eef1f8; }
+  .grade { display:inline-block; width:24px; text-align:center; border-radius:4px; font-weight:700; color:#fff; }
+  .gA{background:#1e6b3a}.gB{background:#4f7d2a}.gC{background:#8a7300}.gD{background:#a15c00}.gE{background:#b3261e}.g\?{background:#888}
+  .sev-critique{color:var(--crit);font-weight:600}.sev-majeure{color:var(--maj);font-weight:600}.sev-mineure{color:var(--min)}
+  code { font:12px ui-monospace, monospace; background:#f1efea; padding:1px 4px; border-radius:3px; word-break:break-all; }
+  button, select { font:inherit; font-size:13px; padding:5px 10px; border:1px solid var(--line); border-radius:5px; background:#fff; cursor:pointer; }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  button:focus-visible, select:focus-visible, input:focus-visible, tr.run:focus-visible { outline:3px solid var(--accent); outline-offset:1px; }
+  .kpis { display:flex; gap:12px; flex-wrap:wrap; }
+  .kpi { border:1px solid var(--line); border-radius:6px; padding:8px 12px; min-width:110px; }
+  .kpi b { display:block; font-size:20px; }
+  .kpi small { color:var(--muted); }
+  .tabs { display:flex; gap:6px; margin-bottom:10px; }
+  .tabs button[aria-selected="true"] { background:var(--ink); color:#fff; }
+  .fp td { opacity:.45; text-decoration:line-through; }
+  .rej td { opacity:.55; }
+  .muted { color:var(--muted); font-size:13px; }
+  pre { white-space:pre-wrap; font-size:12px; background:#f1efea; padding:8px; border-radius:5px; max-height:220px; overflow:auto; }
+  label.chk { display:flex; gap:6px; align-items:center; font-size:13px; padding:3px 0; }
+  .bar { height:10px; border-radius:3px; background:var(--accent); display:inline-block; vertical-align:middle; }
+</style>
+</head>
+<body>
+<header><h1>Agent d'audit</h1><span>runs, constats, coût local / cloud, checks</span></header>
+<main>
+  <div>
+    <section aria-labelledby="h-launch">
+      <h2 id="h-launch">Lancer un audit</h2>
+      <p><label for="repo">Dépôt</label><br><select id="repo"></select></p>
+      <p><label for="mode">Mode</label><br>
+        <select id="mode"><option value="">config.yaml</option><option>local</option><option>cloud</option><option>hybride</option></select></p>
+      <button class="primary" id="go">Lancer</button>
+      <div id="jobs"></div>
+    </section>
+    <section aria-labelledby="h-runs">
+      <h2 id="h-runs">Runs</h2>
+      <table><thead><tr><th>Run</th><th>Note</th><th>Constats</th><th></th></tr></thead><tbody id="runs"></tbody></table>
+      <p class="muted">Diff : cocher deux runs.</p>
+      <button id="diffbtn">Comparer</button>
+    </section>
+    <section aria-labelledby="h-checks">
+      <h2 id="h-checks">Checks</h2>
+      <p class="muted">Pris en compte par les audits lancés d'ici (runs/_dashboard/config.yaml).</p>
+      <div id="checks"></div>
+    </section>
+  </div>
+  <div id="detail"><section><p class="muted">Choisir un run à gauche.</p></section></div>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const api = async (u, o) => { const r = await fetch(u, o); if (!r.ok) throw new Error(await r.text()); return r.json(); };
+const post = (u, body) => api(u, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+const grade = g => `<span class="grade g${esc(g)}">${esc(g)}</span>`;
+let current = null, tab = "findings";
+
+async function loadRuns() {
+  const runs = await api("/api/runs");
+  $("#runs").innerHTML = runs.map(r => `
+    <tr class="run ${r.id===current?'sel':''}" tabindex="0" data-id="${esc(r.id)}">
+      <td><b>${esc(r.repo)}</b><br><span class="muted">${esc(r.ts.slice(11,16))} · ${esc(r.mode)}</span></td>
+      <td>${grade(r.grade)}</td>
+      <td><span class="sev-critique">${r.critique}</span> / <span class="sev-majeure">${r.majeure}</span> / <span class="sev-mineure">${r.mineure}</span></td>
+      <td><input type="checkbox" class="cmp" value="${esc(r.id)}" aria-label="comparer ${esc(r.id)}"></td></tr>`).join("");
+  document.querySelectorAll("tr.run").forEach(tr => {
+    const open = e => { if (e.target.type !== "checkbox") showRun(tr.dataset.id); };
+    tr.onclick = open; tr.onkeydown = e => { if (e.key === "Enter") open(e); };
+  });
+}
+
+async function showRun(id) {
+  current = id;
+  const d = await api(`/api/runs/${encodeURIComponent(id)}`);
+  const c = d.cost, s = d.summary;
+  const axes = Object.entries(d.axes).map(([k, label]) => {
+    const a = s.axes[k]; const n = a.critique + a.majeure + a.mineure;
+    return `<tr><td>${esc(label)}</td><td>${grade(a.grade)}</td><td>${a.critique}</td><td>${a.majeure}</td><td>${a.mineure}</td>
+      <td><span class="bar" style="width:${Math.min(160, n*8)}px"></span> ${n}</td></tr>`;
+  }).join("");
+  const tok = x => (x.tokens_in + x.tokens_out).toLocaleString("fr");
+  const head = `<section><h2>${esc(id)}</h2>
+    <div class="kpis">
+      <div class="kpi"><small>Note</small><b>${grade(s.grade)}</b></div>
+      <div class="kpi"><small>Constats</small><b>${s.total}</b></div>
+      <div class="kpi"><small>Rejetés</small><b>${d.findings.filter(f => f.status==="rejected").length}</b></div>
+      <div class="kpi"><small>Local · ${c.local.calls} appels</small><b>${tok(c.local)}</b><small>tokens</small></div>
+      <div class="kpi"><small>Cloud · ${c.cloud.calls} appels</small><b>${tok(c.cloud)}</b><small>tokens</small></div>
+      <div class="kpi"><small>Durée</small><b>${c.seconds} s</b></div>
+      <div class="kpi"><small>CO₂e estimé</small><b>${c.co2_g} g</b>${c.usd ? `<small>${c.usd.toFixed(3)} $</small>` : ""}</div>
+    </div>
+    <table style="margin-top:12px"><thead><tr><th>Axe</th><th>Note</th><th>Crit.</th><th>Maj.</th><th>Min.</th><th></th></tr></thead><tbody>${axes}</tbody></table>
+    </section>`;
+  const tabs = `<div class="tabs" role="tablist">${["findings","rejets","événements","rapport"].map(t =>
+    `<button role="tab" aria-selected="${t===tab}" data-tab="${t}">${t}</button>`).join("")}</div>`;
+  let body = "";
+  if (tab === "findings" || tab === "rejets") {
+    const rows = d.findings.filter(f => (tab === "rejets") === (f.status === "rejected"));
+    body = `<table><thead><tr><th>Sév.</th><th>Où</th><th>Problème / correction</th><th>Source</th><th></th></tr></thead><tbody>` +
+      rows.map(f => `<tr class="${f.false_positive?'fp':''} ${f.status==='rejected'?'rej':''}">
+        <td class="sev-${esc(f.severity)}">${esc(f.severity)}</td>
+        <td><code>${esc(f.file)}${f.line ? ":" + f.line : ""}</code><br><span class="muted">${esc(f.check_id)}</span></td>
+        <td>${esc(f.problem)}<br>${f.evidence ? `<code>${esc(f.evidence)}</code><br>` : ""}<span class="muted">→ ${esc(f.fix)}</span></td>
+        <td>${esc(f.source)}<br><span class="muted">${Math.round(f.confidence*100)} %</span></td>
+        <td>${f.id && tab === "findings" ? `<button data-fp="${esc(f.id)}" data-v="${!f.false_positive}">${f.false_positive ? "rétablir" : "faux positif"}</button>` : ""}</td></tr>`).join("") +
+      `</tbody></table>`;
+    if (!rows.length) body = `<p class="muted">Rien ici.</p>`;
+  } else if (tab === "événements") {
+    body = `<table><thead><tr><th>Heure</th><th>Étape</th><th>Tâche</th><th>Statut</th><th>Modèle</th><th>ms</th><th>Détail</th></tr></thead><tbody>` +
+      d.events.map(e => { const {ts, run_id, stage, task_id, status, model, tokens_in, tokens_out, ms, ...x} = e;
+        return `<tr><td>${esc(ts.slice(11,19))}</td><td>${esc(stage)}</td><td>${esc(task_id)}</td><td>${esc(status)}</td>
+        <td>${esc(model)}${tokens_in ? `<br><span class="muted">${tokens_in}→${tokens_out}</span>` : ""}</td><td>${ms||""}</td>
+        <td><span class="muted">${esc(JSON.stringify(x)).slice(0,240)}</span></td></tr>`; }).join("") + `</tbody></table>`;
+  } else {
+    body = `<pre style="max-height:none">${esc(d.report_md)}</pre>`;
+  }
+  $("#detail").innerHTML = head + `<section>${tabs}${body}</section>`;
+  document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { tab = b.dataset.tab; showRun(id); });
+  document.querySelectorAll("[data-fp]").forEach(b => b.onclick = async () => {
+    await post(`/api/runs/${encodeURIComponent(id)}/feedback`, {finding_id: b.dataset.fp, false_positive: b.dataset.v === "true"});
+    showRun(id);
+  });
+  loadRuns();
+}
+
+async function diff() {
+  const ids = [...document.querySelectorAll(".cmp:checked")].map(x => x.value);
+  if (ids.length !== 2) { alert("Cocher exactement deux runs."); return; }
+  const [b, a] = ids;  // liste triée du plus récent au plus ancien : a = ancien, b = récent
+  const d = await api(`/api/diff?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`);
+  const li = f => `<li><span class="sev-${esc(f.severity)}">${esc(f.severity)}</span> <code>${esc(f.file)}${f.line?":"+f.line:""}</code> ${esc(f.problem)}</li>`;
+  $("#detail").innerHTML = `<section><h2>Diff ${esc(a)} → ${esc(b)}</h2>
+    <p>${d.common} constats communs.</p>
+    <h2>Nouveaux (${d.new.length})</h2><ul>${d.new.map(li).join("")}</ul>
+    <h2>Disparus (${d.fixed.length})</h2><ul>${d.fixed.map(li).join("")}</ul></section>`;
+}
+
+async function loadChecks() {
+  const cs = await api("/api/checks");
+  $("#checks").innerHTML = cs.map(c => `<label class="chk"><input type="checkbox" data-check="${esc(c.id)}" ${c.enabled?"checked":""}>
+    <code>${esc(c.id)}</code> <span class="muted">${esc(c.kind)}</span></label>`).join("") || `<p class="muted">Aucun check.</p>`;
+  document.querySelectorAll("[data-check]").forEach(i => i.onchange = () => post(`/api/checks/${encodeURIComponent(i.dataset.check)}`, {enabled: i.checked}));
+}
+
+async function loadJobs() {
+  const js = await api("/api/jobs");
+  $("#jobs").innerHTML = js.map(j => `<p class="muted"><b>${esc(j.repo)}</b> — ${esc(j.status)}</p>${j.status==="en cours"?"":`<pre>${esc(j.log)}</pre>`}`).join("");
+  if (js.some(j => j.status === "en cours")) setTimeout(() => { loadJobs(); loadRuns(); }, 2000);
+}
+
+$("#go").onclick = async () => {
+  await post("/api/jobs", {repo: $("#repo").value, mode: $("#mode").value || null});
+  loadJobs();
+};
+$("#diffbtn").onclick = diff;
+(async () => {
+  $("#repo").innerHTML = (await api("/api/repos")).map(r => `<option>${esc(r)}</option>`).join("");
+  loadRuns(); loadChecks(); loadJobs();
+})();
+</script>
+</body>
+</html>
