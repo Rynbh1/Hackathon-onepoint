@@ -1,7 +1,9 @@
 """Check statique exemple : <img> sans attribut alt (RGAA 1.1, WCAG 1.1.1). Sert de modèle."""
 import re
 
-from core.contracts import Check, Finding
+from core.contracts import Check
+
+from checks.a11y._common import lines_of, mk
 
 # [^>]* traverse les retours à la ligne : les balises sur plusieurs lignes sont couvertes
 IMG_NO_ALT = re.compile(r"<img\b(?![^>]*\balt\s*=)[^>]*>", re.IGNORECASE)
@@ -9,13 +11,10 @@ IMG_NO_ALT = re.compile(r"<img\b(?![^>]*\balt\s*=)[^>]*>", re.IGNORECASE)
 
 def run(files, ctx):
     return [
-        Finding(
-            axis=CHECK.axis, check_id=CHECK.id, severity="majeure",
-            file=f, line=line, evidence=text,
-            problem="Image sans attribut alt : aucune alternative textuelle pour les lecteurs d'écran",
-            fix='Ajouter alt="description utile", ou alt="" si l\'image est purement décorative',
-            refs=list(CHECK.refs),
-        )
+        mk(CHECK, f, line, lines_of(ctx, f), "majeure",
+           "Image sans attribut alt : aucune alternative textuelle pour les lecteurs d'écran",
+           'Ajouter alt="description utile", ou alt="" si l\'image est purement décorative',
+           evidence=text)
         for f, line, text in ctx.grep(IMG_NO_ALT, files)
     ]
 
