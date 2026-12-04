@@ -49,4 +49,6 @@ def main(argv=None) -> None:
 
 
 if __name__ == "__main__":
+    import sys
+    sys.stdout.reconfigure(encoding="utf-8")  # ↓ → ∅ : sinon UnicodeEncodeError sous Windows quand la sortie est redirigée
     main()

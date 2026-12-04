@@ -5,12 +5,13 @@ optionnels : audit.py lie ctx une fois pour toutes, donc les checks appellent ju
 """
 from __future__ import annotations
 
+import copy
 import re
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from core.contracts import FINDINGS_SCHEMA, Finding
+from core.contracts import FINDINGS_SCHEMA, Finding, Task
 
 from . import claude, ollama
 
@@ -19,6 +20,12 @@ CLAUDE_ALIASES = ("sonnet", "opus", "haiku", "fable")
 FILE_WORKERS = 8  # fichiers d'un check traités en parallèle ; chaque backend plafonne ses propres appels
 LOCAL_MAX_CHARS = ollama.NUM_CTX * 2  # code dense ≈ 2 caractères/token : au-delà, Ollama tronquerait en silence
 NUM_PREFIX = re.compile(r"^\s*\d+:\s?")  # le 4B recopie parfois le numéro de ligne qu'on lui montre
+# tâche à plusieurs fichiers : chaque constat dit aussi de quel fichier il parle
+GROUP_SCHEMA = copy.deepcopy(FINDINGS_SCHEMA)
+GROUP_SCHEMA["properties"]["findings"]["items"]["properties"]["file"] = {"type": "string"}
+GROUP_SCHEMA["properties"]["findings"]["items"]["required"].append("file")
+GROUP_NOTE = ("\n\nCette tâche couvre plusieurs fichiers, chacun précédé de « === chemin === ». "
+              "Pour chaque constat, donne aussi \"file\" : ce chemin exact.")
 
 
 class LLMError(RuntimeError):
@@ -117,16 +124,50 @@ def doubt(items: list, lines: list[str], confidence_min: float) -> str:
 
 
 def run_llm_check(check, files: list[str], ctx) -> list[Finding]:
-    """Un appel LLM par fichier, fichiers en parallèle. Modèle choisi par route(), cascade par doubt()."""
+    """Un appel LLM par fichier (signature figée). Le pipeline passe par run_tasks() et le planificateur."""
+    return run_tasks(check, [Task(id=f"{check.id}#{i}", check_id=check.id, files=[f]) for i, f in enumerate(files)], ctx)
+
+
+def run_tasks(check, tasks: list[Task], ctx) -> list[Finding]:
+    """Tâches d'un check à prompt, en parallèle.
+
+    Un fichier : modèle choisi par route(), cascade par doubt(). Plusieurs fichiers (check inter-fichiers) :
+    un seul appel Claude qui les voit tous ; en mode local, ils sont repris un par un.
+    """
     template = (PROMPTS_DIR / check.prompt).read_text(encoding="utf-8")
+
+    def one(task: Task) -> list[Finding]:
+        if len(task.files) > 1 and ctx.mode != "local":
+            return _check_group(check, template, task.files, ctx)
+        return [f for rel in task.files for f in _check_file(check, template, rel, ctx)]
+
     with ThreadPoolExecutor(FILE_WORKERS) as pool:
-        per_file = list(pool.map(lambda rel: _check_file(check, template, rel, ctx), files))
-    return [f for found in per_file for f in found]
+        per_task = list(pool.map(one, tasks))
+    return [f for found in per_task for f in found]
+
+
+def _numbered(lines: list[str]) -> str:
+    return "\n".join(f"{i}: {line}" for i, line in enumerate(lines, 1))
+
+
+def _cloud_model(check, ctx) -> str:
+    return check.model if check.model and is_claude(check.model) else ctx.config["models"]["cloud"]
+
+
+def _check_group(check, template: str, files: list[str], ctx) -> list[Finding]:
+    content = "\n\n".join(f"=== {rel} ===\n" + _numbered(ctx.read(rel).split("\n")) for rel in files)
+    prompt = template.replace("{file}", ", ".join(files)).replace("{content}", content) + GROUP_NOTE
+    model = _cloud_model(check, ctx)
+    try:
+        items = ctx.ask(prompt, model=model, schema=GROUP_SCHEMA, files=files, task_id=check.id).get("findings", [])
+    except LLMError:  # déjà tracé dans events.jsonl
+        return []
+    return _to_findings(items, check, files, model, ctx)
 
 
 def _check_file(check, template: str, rel: str, ctx) -> list[Finding]:
     lines = ctx.read(rel).split("\n")
-    numbered = "\n".join(f"{i}: {line}" for i, line in enumerate(lines, 1))
+    numbered = _numbered(lines)
     # str.replace et pas .format : le code audité contient des accolades
     prompt = template.replace("{file}", rel).replace("{content}", numbered)
     model = route(check, len(lines), len(numbered), ctx)
@@ -144,19 +185,22 @@ def _check_file(check, template: str, rel: str, ctx) -> list[Finding]:
             return []
         reason = "échec du 4B"
     if reason:  # cascade : Claude refait la tâche et sa réponse remplace celle du 4B
-        cloud = check.model if check.model and is_claude(check.model) else ctx.config["models"]["cloud"]
+        cloud = _cloud_model(check, ctx)
         ctx.emit(ctx.run_id, "cascade", check.id, model=cloud, file=rel, reason=reason)
         try:
             items, model = call(cloud), cloud
         except LLMError:
             pass  # on garde la réponse du 4B : le vérificateur (chemin D) tranchera
-    return _to_findings(items, check, rel, model, ctx)
+    return _to_findings(items, check, [rel], model, ctx)
 
 
-def _to_findings(items: list, check, rel: str, model: str, ctx) -> list[Finding]:
+def _to_findings(items: list, check, files: list[str], model: str, ctx) -> list[Finding]:
     findings = []
     for item in items:
         try:
+            rel = files[0] if len(files) == 1 else str(item["file"])
+            if rel not in files:
+                raise ValueError(f"fichier hors de la tâche : {rel[:100]}")
             findings.append(Finding(
                 axis=check.axis, check_id=check.id, file=rel,
                 line=int(item["line"]), evidence=NUM_PREFIX.sub("", str(item["evidence"])).strip(),
@@ -165,5 +209,5 @@ def _to_findings(items: list, check, rel: str, model: str, ctx) -> list[Finding]
                 refs=list(check.refs), source="claude" if is_claude(model) else "local",
             ))
         except (KeyError, TypeError, ValueError) as e:  # sortie LLM non fiable : item jeté
-            ctx.emit(ctx.run_id, "llm_parse", check.id, "error", model=model, file=rel, error=repr(e))
+            ctx.emit(ctx.run_id, "llm_parse", check.id, "error", model=model, file=",".join(files), error=repr(e))
     return findings
