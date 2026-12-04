@@ -71,7 +71,7 @@ def run_random(files, ctx):
 
 
 CHECKS = [
-    Check(id="secu.hash_faible", axis="securite", kind="static", applies_to=JS_FILES + ["*.py", "*.php"], run=run_hash, refs=["CWE-916"]),
-    Check(id="secu.mdp_clair", axis="securite", kind="static", applies_to=JS_FILES, run=run_plain, refs=["CWE-256"]),
-    Check(id="secu.alea_faible", axis="securite", kind="static", applies_to=JS_FILES, run=run_random, refs=["CWE-338"]),
+    Check(id="secu.hash_faible", axis="securite", kind="static", applies_to=JS_FILES + ["*.py", "*.php"], params={"priorite": 1}, run=run_hash, refs=["CWE-916"]),
+    Check(id="secu.mdp_clair", axis="securite", kind="static", applies_to=JS_FILES, params={"priorite": 1}, run=run_plain, refs=["CWE-256"]),
+    Check(id="secu.alea_faible", axis="securite", kind="static", applies_to=JS_FILES, params={"priorite": 2}, run=run_random, refs=["CWE-338"]),
 ]

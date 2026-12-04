@@ -82,9 +82,9 @@ def run_hardcoded(files, ctx):
 
 
 CHECK_ENV = Check(id="secu.env_commite", axis="securite", kind="static", applies_to=["*"],
-                  run=run_env, refs=["CWE-540", "OWASP A05"])
+                  params={"priorite": 1}, run=run_env, refs=["CWE-540", "OWASP A05"])
 CHECK_HARD = Check(id="secu.secret_en_dur", axis="securite", kind="static",
                    applies_to=["*.js", "*.mjs", "*.cjs", "*.ts", "*.jsx", "*.tsx", "*.py", "*.php",
                                "*.json", "*.yml", "*.yaml", "*.ejs", "*.html"],
-                   run=run_hardcoded, refs=["CWE-798", "OWASP A07"])
+                   params={"priorite": 1}, run=run_hardcoded, refs=["CWE-798", "OWASP A07"])
 CHECKS = [CHECK_ENV, CHECK_HARD]
