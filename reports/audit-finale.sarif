@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "audit-agent",
+          "rules": [
+            {
+              "id": "a11y.img_alt",
+              "name": "a11y_img_alt",
+              "shortDescription": {
+                "text": "Image sans attribut alt : aucune alternative textuelle pour les lecteurs d'écran"
+              },
+              "help": {
+                "text": "Ajouter alt=\"description utile\", ou alt=\"\" si l'image est purement décorative"
+              },
+              "properties": {
+                "tags": [
+                  "Accessibilité",
+                  "RGAA 1.1",
+                  "WCAG 1.1.1"
+                ],
+                "security-severity": "6.0"
+              }
+            }
+          ]
+        }
+      },
+      "automationDetails": {
+        "id": "20261204-131123-audit-finale-union"
+      },
+      "results": [
+        {
+          "ruleId": "a11y.img_alt",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "Image sans attribut alt : aucune alternative textuelle pour les lecteurs d'écran Correction : Ajouter alt=\"description utile\", ou alt=\"\" si l'image est purement décorative"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "views/index.ejs",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 25,
+                  "snippet": {
+                    "text": "<img src=\"/public/img/avatars/<%= t.avatar %>\" class=\"avatar\">"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "a11y.img_alt:views/index.ejs:<img src=\"/public/img/avatars/<%= t.avatar %>\" class=\"avatar\">"
+          },
+          "properties": {
+            "axis": "a11y",
+            "severity": "majeure",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "S",
+            "refs": [
+              "RGAA 1.1",
+              "WCAG 1.1.1"
+            ]
+          }
+        },
+        {
+          "ruleId": "a11y.img_alt",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "Image sans attribut alt : aucune alternative textuelle pour les lecteurs d'écran Correction : Ajouter alt=\"description utile\", ou alt=\"\" si l'image est purement décorative"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "views/trajet.ejs",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 4,
+                  "snippet": {
+                    "text": "<img src=\"/public/img/avatars/<%= trajet.avatar %>\" alt=\"\" class=\"avatar-grand\">"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "a11y.img_alt:views/trajet.ejs:<img src=\"/public/img/avatars/<%= trajet.avatar %>\" alt=\"\" class=\"avatar-grand\">"
+          },
+          "properties": {
+            "axis": "a11y",
+            "severity": "majeure",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "S",
+            "refs": [
+              "RGAA 1.1",
+              "WCAG 1.1.1"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

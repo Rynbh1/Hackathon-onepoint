@@ -1,0 +1,111 @@
+{
+  "meta": {
+    "repo": "audit-finale",
+    "run_id": "20261204-131123-audit-finale-union",
+    "mode": "hybride",
+    "sources": [
+      "20261204-131123-audit-finale-e34b",
+      "20261204-131123-audit-finale-7019"
+    ]
+  },
+  "summary": {
+    "grade": "C",
+    "penalty": 6,
+    "total": 2,
+    "critique": 0,
+    "majeure": 2,
+    "mineure": 0,
+    "axes": {
+      "a11y": {
+        "grade": "C",
+        "penalty": 6,
+        "critique": 0,
+        "majeure": 2,
+        "mineure": 0
+      },
+      "securite": {
+        "grade": "A",
+        "penalty": 0,
+        "critique": 0,
+        "majeure": 0,
+        "mineure": 0
+      },
+      "green": {
+        "grade": "A",
+        "penalty": 0,
+        "critique": 0,
+        "majeure": 0,
+        "mineure": 0
+      },
+      "qualite": {
+        "grade": "A",
+        "penalty": 0,
+        "critique": 0,
+        "majeure": 0,
+        "mineure": 0
+      },
+      "rgpd": {
+        "grade": "A",
+        "penalty": 0,
+        "critique": 0,
+        "majeure": 0,
+        "mineure": 0
+      },
+      "devops": {
+        "grade": "A",
+        "penalty": 0,
+        "critique": 0,
+        "majeure": 0,
+        "mineure": 0
+      },
+      "web": {
+        "grade": "A",
+        "penalty": 0,
+        "critique": 0,
+        "majeure": 0,
+        "mineure": 0
+      }
+    }
+  },
+  "findings": [
+    {
+      "axis": "a11y",
+      "check_id": "a11y.img_alt",
+      "severity": "majeure",
+      "file": "views/index.ejs",
+      "line": 25,
+      "evidence": "<img src=\"/public/img/avatars/<%= t.avatar %>\" class=\"avatar\">",
+      "problem": "Image sans attribut alt : aucune alternative textuelle pour les lecteurs d'écran",
+      "fix": "Ajouter alt=\"description utile\", ou alt=\"\" si l'image est purement décorative",
+      "refs": [
+        "RGAA 1.1",
+        "WCAG 1.1.1"
+      ],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "a11y.img_alt-0001",
+      "effort": "S"
+    },
+    {
+      "axis": "a11y",
+      "check_id": "a11y.img_alt",
+      "severity": "majeure",
+      "file": "views/trajet.ejs",
+      "line": 4,
+      "evidence": "<img src=\"/public/img/avatars/<%= trajet.avatar %>\" alt=\"\" class=\"avatar-grand\">",
+      "problem": "Image sans attribut alt : aucune alternative textuelle pour les lecteurs d'écran",
+      "fix": "Ajouter alt=\"description utile\", ou alt=\"\" si l'image est purement décorative",
+      "refs": [
+        "RGAA 1.1",
+        "WCAG 1.1.1"
+      ],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "a11y.img_alt-0002",
+      "effort": "S"
+    }
+  ],
+  "rejected": []
+}
