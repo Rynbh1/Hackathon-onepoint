@@ -1,20 +1,20 @@
 {
   "meta": {
     "repo": "audit-finale",
-    "run_id": "20261204-144747-audit-finale-union",
+    "run_id": "20261204-153501-audit-finale-union",
     "mode": "hybride",
     "sources": [
-      "20261204-144337-audit-finale-5002",
-      "20261204-144436-audit-finale-03ea"
+      "20261204-153109-audit-finale-70c7",
+      "20261204-153221-audit-finale-b46f"
     ]
   },
   "summary": {
     "grade": "E",
-    "penalty": 178,
-    "total": 52,
-    "critique": 8,
-    "majeure": 27,
-    "mineure": 17,
+    "penalty": 199,
+    "total": 60,
+    "critique": 9,
+    "majeure": 29,
+    "mineure": 22,
     "axes": {
       "a11y": {
         "grade": "E",
@@ -25,17 +25,17 @@
       },
       "securite": {
         "grade": "E",
-        "penalty": 79,
+        "penalty": 77,
         "critique": 7,
-        "majeure": 3,
-        "mineure": 0
+        "majeure": 2,
+        "mineure": 1
       },
       "green": {
         "grade": "D",
-        "penalty": 27,
+        "penalty": 28,
         "critique": 0,
         "majeure": 6,
-        "mineure": 9
+        "mineure": 10
       },
       "qualite": {
         "grade": "E",
@@ -45,11 +45,11 @@
         "mineure": 6
       },
       "rgpd": {
-        "grade": "A",
-        "penalty": 0,
-        "critique": 0,
-        "majeure": 0,
-        "mineure": 0
+        "grade": "D",
+        "penalty": 22,
+        "critique": 1,
+        "majeure": 3,
+        "mineure": 3
       },
       "devops": {
         "grade": "A",
@@ -484,78 +484,6 @@
     },
     {
       "axis": "green",
-      "check_id": "green.requetes",
-      "severity": "majeure",
-      "file": "routes/trajets.js",
-      "line": 26,
-      "evidence": "trajet.position = await coordonnees(trajet.depart);",
-      "problem": "Un appel HTTP de géocodage est lancé et attendu pour chaque trajet de la boucle (N+1 séquentiel), et la même adresse de départ est redemandée à chaque fois",
-      "fix": "Dédupliquer les adresses avec `new Set(liste.map(t => t.depart))`, les géocoder une seule fois via Promise.all (ou un service batch), mettre les résultats en cache dans une Map ou stocker latitude/longitude dans la table trajets",
-      "refs": [
-        "RGESN"
-      ],
-      "confidence": 1.0,
-      "source": "claude",
-      "status": "verified",
-      "id": "green.requetes-0001",
-      "effort": "S"
-    },
-    {
-      "axis": "green",
-      "check_id": "green.requetes",
-      "severity": "mineure",
-      "file": "routes/trajets.js",
-      "line": 17,
-      "evidence": "const sql = \"SELECT t.*, m.prenom, m.telephone, m.email, m.avatar FROM trajets t JOIN membres m ON m.id = t.conducteur_id \" +",
-      "problem": "La requête renvoie toutes les colonnes des trajets (t.*) et tous les trajets correspondants, sans LIMIT ni pagination ; chaque ligne déclenche en plus un appel de géocodage",
-      "fix": "Ne sélectionner que les colonnes affichées et ajouter `LIMIT ? OFFSET ?` à la suite de `ORDER BY t.date`, avec la page lue dans req.query",
-      "refs": [
-        "RGESN"
-      ],
-      "confidence": 1.0,
-      "source": "claude",
-      "status": "verified",
-      "id": "green.requetes-0002",
-      "effort": "S"
-    },
-    {
-      "axis": "green",
-      "check_id": "green.requetes",
-      "severity": "majeure",
-      "file": "routes/trajets.js",
-      "line": 23,
-      "evidence": "liste = lignes.filter(function (trajet) { return eval(req.query.filtre); });",
-      "problem": "Le filtrage se fait en JavaScript après avoir chargé toutes les lignes depuis la base, au lieu de réduire le résultat en SQL",
-      "fix": "Traduire les critères de filtre autorisés en clauses WHERE paramétrées dans la requête SQL pour ne charger que les lignes utiles",
-      "refs": [
-        "RGESN"
-      ],
-      "confidence": 1.0,
-      "source": "claude",
-      "status": "verified",
-      "id": "green.requetes-0003",
-      "effort": "S"
-    },
-    {
-      "axis": "green",
-      "check_id": "green.requetes",
-      "severity": "mineure",
-      "file": "routes/trajets.js",
-      "line": 38,
-      "evidence": "db.all(\"SELECT * FROM commentaires WHERE trajet_id = ?\", [trajet.id], function (err2, commentaires) {",
-      "problem": "`SELECT *` renvoie tous les commentaires du trajet avec toutes leurs colonnes, sans LIMIT ni pagination",
-      "fix": "Écrire `SELECT auteur, texte, date FROM commentaires WHERE trajet_id = ? ORDER BY date DESC LIMIT ? OFFSET ?` avec une pagination",
-      "refs": [
-        "RGESN"
-      ],
-      "confidence": 0.95,
-      "source": "claude",
-      "status": "verified",
-      "id": "green.requetes-0004",
-      "effort": "S"
-    },
-    {
-      "axis": "green",
       "check_id": "green.blocking_scripts",
       "severity": "mineure",
       "file": "views/partials/entete.ejs",
@@ -835,6 +763,124 @@
       "effort": "S"
     },
     {
+      "axis": "rgpd",
+      "check_id": "rgpd.ressource_tierce",
+      "severity": "mineure",
+      "file": "views/partials/entete.ejs",
+      "line": 7,
+      "evidence": "<link rel=\"stylesheet\" href=\"https://unpkg.com/leaflet@1.9.4/dist/leaflet.css\">",
+      "problem": "Bibliothèque sur un CDN public chargée depuis `unpkg.com` : l'adresse IP de chaque visiteur est transmise à ce tiers, souvent hors UE, sans information ni consentement",
+      "fix": "Héberger la ressource sur le serveur du site (`npm install` puis servir depuis /public, ou google-webfonts-helper pour les polices) ; pour une vidéo ou une carte, afficher une vignette et ne charger l'iframe qu'après un clic (consentement)",
+      "refs": [
+        "RGPD art. 6",
+        "RGPD art. 44",
+        "Loi Informatique et Libertés art. 82"
+      ],
+      "confidence": 0.85,
+      "source": "static",
+      "status": "verified",
+      "id": "rgpd.ressource_tierce-0001",
+      "effort": "S"
+    },
+    {
+      "axis": "rgpd",
+      "check_id": "rgpd.ressource_tierce",
+      "severity": "mineure",
+      "file": "views/partials/entete.ejs",
+      "line": 8,
+      "evidence": "<link rel=\"stylesheet\" href=\"https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.css\">",
+      "problem": "Bibliothèque sur un CDN public chargée depuis `cdnjs.cloudflare.com` : l'adresse IP de chaque visiteur est transmise à ce tiers, souvent hors UE, sans information ni consentement",
+      "fix": "Héberger la ressource sur le serveur du site (`npm install` puis servir depuis /public, ou google-webfonts-helper pour les polices) ; pour une vidéo ou une carte, afficher une vignette et ne charger l'iframe qu'après un clic (consentement)",
+      "refs": [
+        "RGPD art. 6",
+        "RGPD art. 44",
+        "Loi Informatique et Libertés art. 82"
+      ],
+      "confidence": 0.85,
+      "source": "static",
+      "status": "verified",
+      "id": "rgpd.ressource_tierce-0002",
+      "effort": "S"
+    },
+    {
+      "axis": "rgpd",
+      "check_id": "rgpd.cookie_avant_consentement",
+      "severity": "mineure",
+      "file": "server.js",
+      "line": 16,
+      "evidence": "saveUninitialized: true,",
+      "problem": "`saveUninitialized: true` dépose un cookie de session à tout visiteur, même anonyme et avant toute action : traceur non nécessaire déposé sans consentement",
+      "fix": "Passer `saveUninitialized: false` : le cookie n'est créé qu'à la connexion (recommandé par la documentation d'express-session pour respecter les lois sur les cookies)",
+      "refs": [
+        "Loi Informatique et Libertés art. 82",
+        "ePrivacy art. 5.3"
+      ],
+      "confidence": 0.9,
+      "source": "static",
+      "status": "verified",
+      "id": "rgpd.cookie_avant_consentement-0001",
+      "effort": "S"
+    },
+    {
+      "axis": "rgpd",
+      "check_id": "rgpd.exposition_donnees",
+      "severity": "critique",
+      "file": "routes/trajets.js",
+      "line": 17,
+      "evidence": "const sql = \"SELECT t.*, m.prenom, m.telephone, m.email, m.avatar FROM trajets t JOIN membres m ON m.id = t.conducteur_id \" +",
+      "problem": "La route publique `GET /` (sans contrôle de connexion) lit email, telephone des personnes : ces coordonnées sont servies à n'importe quel visiteur ou robot (aspiration, démarchage) alors que la page n'en a pas besoin",
+      "fix": "Ne sélectionner que les colonnes nécessaires à l'affichage public (ex. prénom) ; réserver les coordonnées aux utilisateurs connectés et concernés (middleware d'authentification), ou passer par une messagerie interne",
+      "refs": [
+        "RGPD art. 5.1.c",
+        "RGPD art. 25",
+        "RGPD art. 32"
+      ],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "rgpd.exposition_donnees-0001",
+      "effort": "S"
+    },
+    {
+      "axis": "rgpd",
+      "check_id": "rgpd.information_absente",
+      "severity": "majeure",
+      "file": "views/index.ejs",
+      "line": 38,
+      "evidence": "<input type=\"email\" id=\"email\" name=\"email\" autocomplete=\"email\">",
+      "problem": "Le site collecte des données personnelles (e-mail, téléphone, identité…) mais ne contient ni politique de confidentialité ni mentions légales : les personnes ne sont pas informées de la finalité, de la durée de conservation ni de leurs droits",
+      "fix": "Ajouter une page « Données personnelles » liée depuis chaque formulaire et le pied de page : responsable du traitement, finalité, base légale, destinataires, durée de conservation, droits (accès, rectification, effacement) et contact ; ajouter une phrase d'information sous le formulaire",
+      "refs": [
+        "RGPD art. 12",
+        "RGPD art. 13",
+        "LCEN art. 6"
+      ],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "rgpd.information_absente-0001",
+      "effort": "S"
+    },
+    {
+      "axis": "rgpd",
+      "check_id": "rgpd.effacement_impossible",
+      "severity": "majeure",
+      "file": "db.js",
+      "line": 6,
+      "evidence": "db.run(`CREATE TABLE IF NOT EXISTS membres (id INTEGER PRIMARY KEY, prenom TEXT, email TEXT UNIQUE,",
+      "problem": "La table `membres` stocke des personnes (e-mail…) mais aucun code ne permet de supprimer un compte ni de purger les données, et aucune durée de conservation n'est documentée : droit à l'effacement et limitation de la conservation non respectés",
+      "fix": "Ajouter une route authentifiée de suppression de compte (`DELETE FROM membres WHERE id = ?` et les données liées, ou anonymisation) et une purge planifiée des comptes inactifs ; documenter la durée de conservation dans la politique de confidentialité",
+      "refs": [
+        "RGPD art. 17",
+        "RGPD art. 5.1.e"
+      ],
+      "confidence": 1.0,
+      "source": "static",
+      "status": "verified",
+      "id": "rgpd.effacement_impossible-0001",
+      "effort": "S"
+    },
+    {
       "axis": "securite",
       "check_id": "secu.helmet_absent",
       "severity": "majeure",
@@ -972,7 +1018,7 @@
     {
       "axis": "securite",
       "check_id": "secu.alea_faible",
-      "severity": "majeure",
+      "severity": "mineure",
       "file": "routes/compte.js",
       "line": 22,
       "evidence": "const jeton = Math.random().toString(36).slice(2, 10);",
@@ -1024,6 +1070,116 @@
       "source": "static",
       "status": "verified",
       "id": "secu.secret_en_dur-0001",
+      "effort": "S"
+    },
+    {
+      "axis": "green",
+      "check_id": "green.requetes",
+      "severity": "majeure",
+      "file": "routes/trajets.js",
+      "line": 26,
+      "evidence": "trajet.position = await coordonnees(trajet.depart);",
+      "problem": "Un appel HTTP de géocodage part, l'un après l'autre, pour chaque trajet de la liste (N+1) : chaque affichage de la page d'accueil fait donc N allers-retours réseau, et les mêmes adresses sont géocodées à nouveau à chaque requête",
+      "fix": "Stocker latitude et longitude en base quand le trajet est créé, ou ajouter un cache en mémoire par adresse et ne géocoder qu'une fois chaque adresse distincte (Promise.all sur les adresses uniques)",
+      "refs": [
+        "RGESN"
+      ],
+      "confidence": 1.0,
+      "source": "claude",
+      "status": "verified",
+      "id": "green.requetes-0001",
+      "effort": "S"
+    },
+    {
+      "axis": "green",
+      "check_id": "green.requetes",
+      "severity": "mineure",
+      "file": "routes/trajets.js",
+      "line": 17,
+      "evidence": "const sql = \"SELECT t.*, m.prenom, m.telephone, m.email, m.avatar FROM trajets t JOIN membres m ON m.id = t.conducteur_id \" +",
+      "problem": "La requête renvoie toutes les colonnes de trajets (t.*) et tous les trajets qui correspondent, sans LIMIT ni pagination (ligne 18 : seulement un ORDER BY). Le volume transféré et rendu grossit avec la table",
+      "fix": "Ne sélectionner que les colonnes affichées et ajouter « LIMIT ? OFFSET ? » avec des paramètres de pagination tirés de req.query",
+      "refs": [
+        "RGESN"
+      ],
+      "confidence": 1.0,
+      "source": "claude",
+      "status": "verified",
+      "id": "green.requetes-0002",
+      "effort": "S"
+    },
+    {
+      "axis": "green",
+      "check_id": "green.requetes",
+      "severity": "majeure",
+      "file": "routes/trajets.js",
+      "line": 23,
+      "evidence": "liste = lignes.filter(function (trajet) { return eval(req.query.filtre); });",
+      "problem": "Le filtrage se fait en JavaScript après avoir chargé toutes les lignes depuis la base, alors qu'il pourrait réduire le résultat directement en SQL",
+      "fix": "Traduire les critères de filtre en clauses WHERE paramétrées dans la requête SQL au lieu de filtrer le tableau en mémoire",
+      "refs": [
+        "RGESN"
+      ],
+      "confidence": 1.0,
+      "source": "claude",
+      "status": "verified",
+      "id": "green.requetes-0003",
+      "effort": "S"
+    },
+    {
+      "axis": "green",
+      "check_id": "green.requetes",
+      "severity": "mineure",
+      "file": "routes/trajets.js",
+      "line": 38,
+      "evidence": "db.all(\"SELECT * FROM commentaires WHERE trajet_id = ?\", [trajet.id], function (err2, commentaires) {",
+      "problem": "La requête fait un SELECT * et renvoie tous les commentaires du trajet, sans LIMIT ni pagination",
+      "fix": "Ne sélectionner que les colonnes affichées (auteur, texte, date) et ajouter `ORDER BY ... LIMIT ? OFFSET ?`",
+      "refs": [
+        "RGESN"
+      ],
+      "confidence": 0.95,
+      "source": "claude",
+      "status": "verified",
+      "id": "green.requetes-0004",
+      "effort": "S"
+    },
+    {
+      "axis": "rgpd",
+      "check_id": "rgpd.donnees_vers_tiers",
+      "severity": "majeure",
+      "file": "routes/trajets.js",
+      "line": 9,
+      "evidence": "const { data } = await axios.get(process.env.GEOCODAGE_URL, {",
+      "problem": "Une donnée personnelle (`adresse`) est envoyée à un service externe : sous-traitance non encadrée (contrat art. 28, transfert hors UE possible), à mentionner dans la politique de confidentialité",
+      "fix": "Vérifier que le prestataire est sous contrat de sous-traitance et hébergé dans l'UE (ou couvert par une décision d'adéquation), n'envoyer que le minimum (ex. ville plutôt qu'adresse complète), mettre les résultats en cache et citer ce destinataire dans la politique de confidentialité",
+      "refs": [
+        "RGPD art. 28",
+        "RGPD art. 44",
+        "RGPD art. 5.1.c"
+      ],
+      "confidence": 0.9,
+      "source": "static",
+      "status": "verified",
+      "id": "rgpd.donnees_vers_tiers-0001",
+      "effort": "S"
+    },
+    {
+      "axis": "green",
+      "check_id": "green.requetes",
+      "severity": "mineure",
+      "file": "public/js/carte.js",
+      "line": 18,
+      "evidence": "fetch(\"/api/reserver/\" + id, { method: \"POST\" }).then(function () { location.reload(); });",
+      "problem": "Après chaque réservation, location.reload() recharge toute la page : le HTML, les scripts, les tuiles de carte et l'état des places sont tous redemandés alors que la réponse du POST suffirait à mettre la vue à jour",
+      "fix": "Faire renvoyer par /api/reserver/:id le nouveau nombre de places en JSON, puis mettre à jour uniquement les éléments .place dans le DOM sans appeler location.reload()",
+      "refs": [
+        "RGESN"
+      ],
+      "confidence": 0.9,
+      "source": "claude",
+      "status": "verified",
+      "id": "green.requetes-0005",
       "effort": "S"
     }
   ],

@@ -66,8 +66,8 @@ La matrice de confusion par axe apparie les constats aux défauts attendus par p
 | Sécurité | 2 | 0 | 1 | 100% | 67% |
 | Green IT | 5 | 2 | 0 | 71% | 100% |
 | Qualité du code | 1 | 0 | 0 | 100% | 100% |
-| Vie privée / RGPD | 0 | 0 | 2 | — | 0% |
-| **Total** | **15** | **2** | **4** | **88%** | **79%** |
+| Vie privée / RGPD | 1 | 1 | 1 | 50% | 50% |
+| **Total** | **16** | **3** | **3** | **84%** | **84%** |
 
 #### Matrice de confusion
 
@@ -77,7 +77,7 @@ La matrice de confusion par axe apparie les constats aux défauts attendus par p
 | Sécurité | · | **2** | 1 | · | · | · |
 | Green IT | · | · | **5** | · | · | · |
 | Qualité du code | · | · | · | **1** | · | · |
-| Vie privée / RGPD | · | · | · | · | · | 2 |
+| Vie privée / RGPD | · | · | · | · | **1** | 1 |
 | ∅ | · | · | · | · | · | · |
 
 *Ligne ∅ : faux positifs (rien d'attendu à cet endroit). Colonne ∅ : défauts manqués.*
@@ -85,14 +85,14 @@ La matrice de confusion par axe apparie les constats aux défauts attendus par p
 | Sévérité attendue ↓ / trouvée → | critique | majeure | mineure |
 |---|:-:|:-:|:-:|
 | critique | **2** | 1 | · |
-| majeure | · | **8** | 1 |
+| majeure | · | **9** | 1 |
 | mineure | · | 1 | **3** |
 
 *Sur les défauts trouvés uniquement.*
 
-*Run `20261204-144622-audit-00-echauffement-76c2` (pipeline complet, chemins A, B, C et D), mode hybride.*
+*Run `20261204-153425-audit-00-echauffement-dfc2` (pipeline complet, chemins A, B, C et D), mode hybride.*
 
-Lecture : les 4 défauts manqués sont un contraste (`style.css:78`), le SRI du CDN jQuery et les deux défauts RGPD (Google Fonts et Google Maps chargés sans consentement) : aucun check RGPD n'existe encore. Les 2 « faux positifs » sont des constats Green IT réels sur `index.html:9` (jQuery non minifié, script bloquant) que la vérité terrain range dans un seul défaut ou en optionnel : la précision réelle est meilleure que 88 %.
+Lecture : les 3 défauts manqués sont un contraste (`style.css:78`), le SRI du CDN jQuery et Google Maps chargé sans consentement. Les 3 « faux positifs » sont des constats réels sur `index.html:9` (jQuery non minifié, script bloquant, IP transmise au CDN) que la vérité terrain range dans un seul défaut ou en optionnel : la précision réelle est meilleure que 84 %.
 <!-- METRICS:END -->
 
 ## Organisation

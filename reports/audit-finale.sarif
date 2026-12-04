@@ -241,23 +241,6 @@
               }
             },
             {
-              "id": "green.requetes",
-              "name": "green_requetes",
-              "shortDescription": {
-                "text": "Un appel HTTP de géocodage est lancé et attendu pour chaque trajet de la boucle (N+1 séquentiel), et la même adresse de départ est redemandée à chaque fois"
-              },
-              "help": {
-                "text": "Dédupliquer les adresses avec `new Set(liste.map(t => t.depart))`, les géocoder une seule fois via Promise.all (ou un service batch), mettre les résultats en cache dans une Map ou stocker latitude/longitude dans la table trajets"
-              },
-              "properties": {
-                "tags": [
-                  "Green IT",
-                  "RGESN"
-                ],
-                "security-severity": "6.0"
-              }
-            },
-            {
               "id": "green.blocking_scripts",
               "name": "green_blocking_scripts",
               "shortDescription": {
@@ -458,6 +441,99 @@
               }
             },
             {
+              "id": "rgpd.ressource_tierce",
+              "name": "rgpd_ressource_tierce",
+              "shortDescription": {
+                "text": "Bibliothèque sur un CDN public chargée depuis `unpkg.com` : l'adresse IP de chaque visiteur est transmise à ce tiers, souvent hors UE, sans information ni consentement"
+              },
+              "help": {
+                "text": "Héberger la ressource sur le serveur du site (`npm install` puis servir depuis /public, ou google-webfonts-helper pour les polices) ; pour une vidéo ou une carte, afficher une vignette et ne charger l'iframe qu'après un clic (consentement)"
+              },
+              "properties": {
+                "tags": [
+                  "Vie privée / RGPD",
+                  "RGPD art. 6",
+                  "RGPD art. 44",
+                  "Loi Informatique et Libertés art. 82"
+                ],
+                "security-severity": "3.0"
+              }
+            },
+            {
+              "id": "rgpd.cookie_avant_consentement",
+              "name": "rgpd_cookie_avant_consentement",
+              "shortDescription": {
+                "text": "`saveUninitialized: true` dépose un cookie de session à tout visiteur, même anonyme et avant toute action : traceur non nécessaire déposé sans consentement"
+              },
+              "help": {
+                "text": "Passer `saveUninitialized: false` : le cookie n'est créé qu'à la connexion (recommandé par la documentation d'express-session pour respecter les lois sur les cookies)"
+              },
+              "properties": {
+                "tags": [
+                  "Vie privée / RGPD",
+                  "Loi Informatique et Libertés art. 82",
+                  "ePrivacy art. 5.3"
+                ],
+                "security-severity": "3.0"
+              }
+            },
+            {
+              "id": "rgpd.exposition_donnees",
+              "name": "rgpd_exposition_donnees",
+              "shortDescription": {
+                "text": "La route publique `GET /` (sans contrôle de connexion) lit email, telephone des personnes : ces coordonnées sont servies à n'importe quel visiteur ou robot (aspiration, démarchage) alors que la page n'en a pas besoin"
+              },
+              "help": {
+                "text": "Ne sélectionner que les colonnes nécessaires à l'affichage public (ex. prénom) ; réserver les coordonnées aux utilisateurs connectés et concernés (middleware d'authentification), ou passer par une messagerie interne"
+              },
+              "properties": {
+                "tags": [
+                  "Vie privée / RGPD",
+                  "RGPD art. 5.1.c",
+                  "RGPD art. 25",
+                  "RGPD art. 32"
+                ],
+                "security-severity": "9.0"
+              }
+            },
+            {
+              "id": "rgpd.information_absente",
+              "name": "rgpd_information_absente",
+              "shortDescription": {
+                "text": "Le site collecte des données personnelles (e-mail, téléphone, identité…) mais ne contient ni politique de confidentialité ni mentions légales : les personnes ne sont pas informées de la finalité, de la durée de conservation ni de leurs droits"
+              },
+              "help": {
+                "text": "Ajouter une page « Données personnelles » liée depuis chaque formulaire et le pied de page : responsable du traitement, finalité, base légale, destinataires, durée de conservation, droits (accès, rectification, effacement) et contact ; ajouter une phrase d'information sous le formulaire"
+              },
+              "properties": {
+                "tags": [
+                  "Vie privée / RGPD",
+                  "RGPD art. 12",
+                  "RGPD art. 13",
+                  "LCEN art. 6"
+                ],
+                "security-severity": "6.0"
+              }
+            },
+            {
+              "id": "rgpd.effacement_impossible",
+              "name": "rgpd_effacement_impossible",
+              "shortDescription": {
+                "text": "La table `membres` stocke des personnes (e-mail…) mais aucun code ne permet de supprimer un compte ni de purger les données, et aucune durée de conservation n'est documentée : droit à l'effacement et limitation de la conservation non respectés"
+              },
+              "help": {
+                "text": "Ajouter une route authentifiée de suppression de compte (`DELETE FROM membres WHERE id = ?` et les données liées, ou anonymisation) et une purge planifiée des comptes inactifs ; documenter la durée de conservation dans la politique de confidentialité"
+              },
+              "properties": {
+                "tags": [
+                  "Vie privée / RGPD",
+                  "RGPD art. 17",
+                  "RGPD art. 5.1.e"
+                ],
+                "security-severity": "6.0"
+              }
+            },
+            {
               "id": "secu.helmet_absent",
               "name": "secu_helmet_absent",
               "shortDescription": {
@@ -600,7 +676,7 @@
                   "CWE-338",
                   "OWASP A02"
                 ],
-                "security-severity": "6.0"
+                "security-severity": "3.0"
               }
             },
             {
@@ -638,12 +714,48 @@
                 ],
                 "security-severity": "9.0"
               }
+            },
+            {
+              "id": "green.requetes",
+              "name": "green_requetes",
+              "shortDescription": {
+                "text": "Un appel HTTP de géocodage part, l'un après l'autre, pour chaque trajet de la liste (N+1) : chaque affichage de la page d'accueil fait donc N allers-retours réseau, et les mêmes adresses sont géocodées à nouveau à chaque requête"
+              },
+              "help": {
+                "text": "Stocker latitude et longitude en base quand le trajet est créé, ou ajouter un cache en mémoire par adresse et ne géocoder qu'une fois chaque adresse distincte (Promise.all sur les adresses uniques)"
+              },
+              "properties": {
+                "tags": [
+                  "Green IT",
+                  "RGESN"
+                ],
+                "security-severity": "6.0"
+              }
+            },
+            {
+              "id": "rgpd.donnees_vers_tiers",
+              "name": "rgpd_donnees_vers_tiers",
+              "shortDescription": {
+                "text": "Une donnée personnelle (`adresse`) est envoyée à un service externe : sous-traitance non encadrée (contrat art. 28, transfert hors UE possible), à mentionner dans la politique de confidentialité"
+              },
+              "help": {
+                "text": "Vérifier que le prestataire est sous contrat de sous-traitance et hébergé dans l'UE (ou couvert par une décision d'adéquation), n'envoyer que le minimum (ex. ville plutôt qu'adresse complète), mettre les résultats en cache et citer ce destinataire dans la politique de confidentialité"
+              },
+              "properties": {
+                "tags": [
+                  "Vie privée / RGPD",
+                  "RGPD art. 28",
+                  "RGPD art. 44",
+                  "RGPD art. 5.1.c"
+                ],
+                "security-severity": "6.0"
+              }
             }
           ]
         }
       },
       "automationDetails": {
-        "id": "20261204-144747-audit-finale-union"
+        "id": "20261204-153501-audit-finale-union"
       },
       "results": [
         {
@@ -1455,156 +1567,8 @@
           }
         },
         {
-          "ruleId": "green.requetes",
-          "ruleIndex": 13,
-          "level": "warning",
-          "message": {
-            "text": "Un appel HTTP de géocodage est lancé et attendu pour chaque trajet de la boucle (N+1 séquentiel), et la même adresse de départ est redemandée à chaque fois Correction : Dédupliquer les adresses avec `new Set(liste.map(t => t.depart))`, les géocoder une seule fois via Promise.all (ou un service batch), mettre les résultats en cache dans une Map ou stocker latitude/longitude dans la table trajets"
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "routes/trajets.js",
-                  "uriBaseId": "SRCROOT"
-                },
-                "region": {
-                  "startLine": 26,
-                  "snippet": {
-                    "text": "trajet.position = await coordonnees(trajet.depart);"
-                  }
-                }
-              }
-            }
-          ],
-          "partialFingerprints": {
-            "auditFinding/v1": "green.requetes:routes/trajets.js:trajet.position = await coordonnees(trajet.depart);"
-          },
-          "properties": {
-            "axis": "green",
-            "severity": "majeure",
-            "confidence": 1.0,
-            "source": "claude",
-            "effort": "S",
-            "refs": [
-              "RGESN"
-            ]
-          }
-        },
-        {
-          "ruleId": "green.requetes",
-          "ruleIndex": 13,
-          "level": "note",
-          "message": {
-            "text": "La requête renvoie toutes les colonnes des trajets (t.*) et tous les trajets correspondants, sans LIMIT ni pagination ; chaque ligne déclenche en plus un appel de géocodage Correction : Ne sélectionner que les colonnes affichées et ajouter `LIMIT ? OFFSET ?` à la suite de `ORDER BY t.date`, avec la page lue dans req.query"
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "routes/trajets.js",
-                  "uriBaseId": "SRCROOT"
-                },
-                "region": {
-                  "startLine": 17,
-                  "snippet": {
-                    "text": "const sql = \"SELECT t.*, m.prenom, m.telephone, m.email, m.avatar FROM trajets t JOIN membres m ON m.id = t.conducteur_id \" +"
-                  }
-                }
-              }
-            }
-          ],
-          "partialFingerprints": {
-            "auditFinding/v1": "green.requetes:routes/trajets.js:const sql = \"SELECT t.*, m.prenom, m.telephone, m.email, m.avatar FROM trajets t JOIN membres m ON m.id = t.conducteur_id \" +"
-          },
-          "properties": {
-            "axis": "green",
-            "severity": "mineure",
-            "confidence": 1.0,
-            "source": "claude",
-            "effort": "S",
-            "refs": [
-              "RGESN"
-            ]
-          }
-        },
-        {
-          "ruleId": "green.requetes",
-          "ruleIndex": 13,
-          "level": "warning",
-          "message": {
-            "text": "Le filtrage se fait en JavaScript après avoir chargé toutes les lignes depuis la base, au lieu de réduire le résultat en SQL Correction : Traduire les critères de filtre autorisés en clauses WHERE paramétrées dans la requête SQL pour ne charger que les lignes utiles"
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "routes/trajets.js",
-                  "uriBaseId": "SRCROOT"
-                },
-                "region": {
-                  "startLine": 23,
-                  "snippet": {
-                    "text": "liste = lignes.filter(function (trajet) { return eval(req.query.filtre); });"
-                  }
-                }
-              }
-            }
-          ],
-          "partialFingerprints": {
-            "auditFinding/v1": "green.requetes:routes/trajets.js:liste = lignes.filter(function (trajet) { return eval(req.query.filtre); });"
-          },
-          "properties": {
-            "axis": "green",
-            "severity": "majeure",
-            "confidence": 1.0,
-            "source": "claude",
-            "effort": "S",
-            "refs": [
-              "RGESN"
-            ]
-          }
-        },
-        {
-          "ruleId": "green.requetes",
-          "ruleIndex": 13,
-          "level": "note",
-          "message": {
-            "text": "`SELECT *` renvoie tous les commentaires du trajet avec toutes leurs colonnes, sans LIMIT ni pagination Correction : Écrire `SELECT auteur, texte, date FROM commentaires WHERE trajet_id = ? ORDER BY date DESC LIMIT ? OFFSET ?` avec une pagination"
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "routes/trajets.js",
-                  "uriBaseId": "SRCROOT"
-                },
-                "region": {
-                  "startLine": 38,
-                  "snippet": {
-                    "text": "db.all(\"SELECT * FROM commentaires WHERE trajet_id = ?\", [trajet.id], function (err2, commentaires) {"
-                  }
-                }
-              }
-            }
-          ],
-          "partialFingerprints": {
-            "auditFinding/v1": "green.requetes:routes/trajets.js:db.all(\"SELECT * FROM commentaires WHERE trajet_id = ?\", [trajet.id], function (err2, commentaires) {"
-          },
-          "properties": {
-            "axis": "green",
-            "severity": "mineure",
-            "confidence": 0.95,
-            "source": "claude",
-            "effort": "S",
-            "refs": [
-              "RGESN"
-            ]
-          }
-        },
-        {
           "ruleId": "green.blocking_scripts",
-          "ruleIndex": 14,
+          "ruleIndex": 13,
           "level": "note",
           "message": {
             "text": "Script tiers « leaflet.js » bloquant dans le `<head>` : l'affichage attend son téléchargement Correction : Ajouter defer (ou le charger en fin de `<body>`), et l'héberger soi-même s'il est tiers"
@@ -1641,7 +1605,7 @@
         },
         {
           "ruleId": "quality.var",
-          "ruleIndex": 15,
+          "ruleIndex": 14,
           "level": "note",
           "message": {
             "text": "3 déclaration(s) `var` dans ce fichier : portée de fonction et remontée (hoisting) source de bugs, variables globales implicites Correction : Remplacer `var` par `const` (ou `let` si la variable est réaffectée) dans tout le fichier"
@@ -1676,7 +1640,7 @@
         },
         {
           "ruleId": "quality.await_boucle",
-          "ruleIndex": 16,
+          "ruleIndex": 15,
           "level": "warning",
           "message": {
             "text": "`await` dans une boucle : les appels (réseau, base) partent un par un, le temps de réponse croît avec le nombre d'éléments (N+1) Correction : Lancer les appels en parallèle : `await Promise.all(liste.map(async (x) => { ... }))`, ou mettre le résultat en cache / le stocker en base"
@@ -1711,7 +1675,7 @@
         },
         {
           "ruleId": "quality.erreur_ignoree",
-          "ruleIndex": 17,
+          "ruleIndex": 16,
           "level": "warning",
           "message": {
             "text": "Requête SQL lancée sans callback : en cas d'échec l'erreur est perdue et la route répond comme si l'opération avait réussi Correction : Passer un callback `function (err) { if (err) return next(err); res.send(...); }` et ne répondre qu'une fois l'écriture terminée"
@@ -1749,7 +1713,7 @@
         },
         {
           "ruleId": "quality.erreur_ignoree",
-          "ruleIndex": 17,
+          "ruleIndex": 16,
           "level": "warning",
           "message": {
             "text": "Le paramètre d'erreur `err2` du callback n'est jamais testé : un échec (base, réseau, fichier) passe inaperçu et le code continue avec des données absentes Correction : Commencer le callback par `if (err2) return next(err2);` (ou journaliser et répondre 500)"
@@ -1787,7 +1751,7 @@
         },
         {
           "ruleId": "quality.erreur_ignoree",
-          "ruleIndex": 17,
+          "ruleIndex": 16,
           "level": "warning",
           "message": {
             "text": "Le paramètre d'erreur `err` du callback n'est jamais testé : un échec (base, réseau, fichier) passe inaperçu et le code continue avec des données absentes Correction : Commencer le callback par `if (err) return next(err);` (ou journaliser et répondre 500)"
@@ -1825,7 +1789,7 @@
         },
         {
           "ruleId": "quality.erreur_ignoree",
-          "ruleIndex": 17,
+          "ruleIndex": 16,
           "level": "warning",
           "message": {
             "text": "Callback de requête SQL sans paramètre d'erreur : un échec de l'écriture est ignoré et l'utilisateur reçoit une réponse de succès Correction : Déclarer `function (err) { if (err) return next(err); ... }` et passer `next` au gestionnaire de route"
@@ -1863,7 +1827,7 @@
         },
         {
           "ruleId": "quality.async_sans_try",
-          "ruleIndex": 18,
+          "ruleIndex": 17,
           "level": "warning",
           "message": {
             "text": "Callback async avec `await` sans try/catch : Express 4 ne capture pas les promesses rejetées, la requête reste bloquée et Node arrête le processus sur rejet non géré Correction : Entourer le corps de `try { ... } catch (err) { next(err); }` (ou passer à Express 5)"
@@ -1901,7 +1865,7 @@
         },
         {
           "ruleId": "quality.promesse_sans_catch",
-          "ruleIndex": 19,
+          "ruleIndex": 18,
           "level": "note",
           "message": {
             "text": "Chaîne `.then()` sans `.catch()` : une erreur réseau ou un JSON invalide devient un rejet non géré et l'utilisateur ne reçoit aucun retour Correction : Ajouter `.catch(function (err) { /* message à l'utilisateur */ })` en fin de chaîne et vérifier `r.ok` avant `r.json()`"
@@ -1938,7 +1902,7 @@
         },
         {
           "ruleId": "quality.promesse_sans_catch",
-          "ruleIndex": 19,
+          "ruleIndex": 18,
           "level": "note",
           "message": {
             "text": "Chaîne `.then()` sans `.catch()` : une erreur réseau ou un JSON invalide devient un rejet non géré et l'utilisateur ne reçoit aucun retour Correction : Ajouter `.catch(function (err) { /* message à l'utilisateur */ })` en fin de chaîne et vérifier `r.ok` avant `r.json()`"
@@ -1975,7 +1939,7 @@
         },
         {
           "ruleId": "quality.gestionnaire_erreurs_absent",
-          "ruleIndex": 20,
+          "ruleIndex": 19,
           "level": "warning",
           "message": {
             "text": "Les routes appellent `next(err)` mais aucun middleware d'erreur n'est déclaré : Express renvoie sa page par défaut avec la pile d'appels (hors NODE_ENV=production) et rien n'est journalisé Correction : Ajouter après les routes `app.use(function (err, req, res, next) { console.error(err); res.status(500).render('erreur'); });`"
@@ -2013,7 +1977,7 @@
         },
         {
           "ruleId": "quality.tests_absents",
-          "ruleIndex": 21,
+          "ruleIndex": 20,
           "level": "warning",
           "message": {
             "text": "Aucun test automatisé (ni fichier de test, ni script `npm test`) : chaque modification peut casser une fonctionnalité sans que personne ne le voie Correction : Ajouter des tests (ex. `tests/app.test.js` avec `node:test` et `supertest`) et le script `\"test\": \"node --test tests/\"`"
@@ -2048,7 +2012,7 @@
         },
         {
           "ruleId": "quality.linter_absent",
-          "ruleIndex": 22,
+          "ruleIndex": 21,
           "level": "note",
           "message": {
             "text": "Aucun linter ni formateur configuré : style incohérent et erreurs simples (variables inutilisées, `==`, promesses oubliées) non détectées Correction : `npm i -D eslint` puis `npx eslint --init`, et ajouter le script `\"lint\": \"eslint .\"`"
@@ -2083,7 +2047,7 @@
         },
         {
           "ruleId": "quality.engines_absent",
-          "ruleIndex": 23,
+          "ruleIndex": 22,
           "level": "note",
           "message": {
             "text": "Version de Node non déclarée : l'application peut être lancée sur une version incompatible ou plus maintenue Correction : Ajouter `\"engines\": { \"node\": \">=20\" }` (et un fichier `.nvmrc`)"
@@ -2118,7 +2082,7 @@
         },
         {
           "ruleId": "quality.dependance_obsolete",
-          "ruleIndex": 24,
+          "ruleIndex": 23,
           "level": "note",
           "message": {
             "text": "La bibliothèque `moment` est en mode maintenance depuis 2020 (lourde, objets mutables) : plus d'évolutions ni de correctifs à attendre Correction : Remplacer par `Intl.DateTimeFormat` natif, `date-fns` ou `dayjs`"
@@ -2153,7 +2117,7 @@
         },
         {
           "ruleId": "quality.route_inexistante",
-          "ruleIndex": 25,
+          "ruleIndex": 24,
           "level": "error",
           "message": {
             "text": "Le front appelle `POST /api/reserver/…` mais aucune route Express ne correspond : la fonctionnalité ne marche pas (404) et le code est mort Correction : Déclarer la route côté serveur (ex. `router.post('/api/reserver/:id', ...)`) ou supprimer l'appel et le bouton qui le déclenche"
@@ -2187,8 +2151,240 @@
           }
         },
         {
-          "ruleId": "secu.helmet_absent",
+          "ruleId": "rgpd.ressource_tierce",
+          "ruleIndex": 25,
+          "level": "note",
+          "message": {
+            "text": "Bibliothèque sur un CDN public chargée depuis `unpkg.com` : l'adresse IP de chaque visiteur est transmise à ce tiers, souvent hors UE, sans information ni consentement Correction : Héberger la ressource sur le serveur du site (`npm install` puis servir depuis /public, ou google-webfonts-helper pour les polices) ; pour une vidéo ou une carte, afficher une vignette et ne charger l'iframe qu'après un clic (consentement)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "views/partials/entete.ejs",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 7,
+                  "snippet": {
+                    "text": "<link rel=\"stylesheet\" href=\"https://unpkg.com/leaflet@1.9.4/dist/leaflet.css\">"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "rgpd.ressource_tierce:views/partials/entete.ejs:<link rel=\"stylesheet\" href=\"https://unpkg.com/leaflet@1.9.4/dist/leaflet.css\">"
+          },
+          "properties": {
+            "axis": "rgpd",
+            "severity": "mineure",
+            "confidence": 0.85,
+            "source": "static",
+            "effort": "S",
+            "refs": [
+              "RGPD art. 6",
+              "RGPD art. 44",
+              "Loi Informatique et Libertés art. 82"
+            ]
+          }
+        },
+        {
+          "ruleId": "rgpd.ressource_tierce",
+          "ruleIndex": 25,
+          "level": "note",
+          "message": {
+            "text": "Bibliothèque sur un CDN public chargée depuis `cdnjs.cloudflare.com` : l'adresse IP de chaque visiteur est transmise à ce tiers, souvent hors UE, sans information ni consentement Correction : Héberger la ressource sur le serveur du site (`npm install` puis servir depuis /public, ou google-webfonts-helper pour les polices) ; pour une vidéo ou une carte, afficher une vignette et ne charger l'iframe qu'après un clic (consentement)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "views/partials/entete.ejs",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 8,
+                  "snippet": {
+                    "text": "<link rel=\"stylesheet\" href=\"https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.css\">"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "rgpd.ressource_tierce:views/partials/entete.ejs:<link rel=\"stylesheet\" href=\"https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.css\">"
+          },
+          "properties": {
+            "axis": "rgpd",
+            "severity": "mineure",
+            "confidence": 0.85,
+            "source": "static",
+            "effort": "S",
+            "refs": [
+              "RGPD art. 6",
+              "RGPD art. 44",
+              "Loi Informatique et Libertés art. 82"
+            ]
+          }
+        },
+        {
+          "ruleId": "rgpd.cookie_avant_consentement",
           "ruleIndex": 26,
+          "level": "note",
+          "message": {
+            "text": "`saveUninitialized: true` dépose un cookie de session à tout visiteur, même anonyme et avant toute action : traceur non nécessaire déposé sans consentement Correction : Passer `saveUninitialized: false` : le cookie n'est créé qu'à la connexion (recommandé par la documentation d'express-session pour respecter les lois sur les cookies)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "server.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 16,
+                  "snippet": {
+                    "text": "saveUninitialized: true,"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "rgpd.cookie_avant_consentement:server.js:saveUninitialized: true,"
+          },
+          "properties": {
+            "axis": "rgpd",
+            "severity": "mineure",
+            "confidence": 0.9,
+            "source": "static",
+            "effort": "S",
+            "refs": [
+              "Loi Informatique et Libertés art. 82",
+              "ePrivacy art. 5.3"
+            ]
+          }
+        },
+        {
+          "ruleId": "rgpd.exposition_donnees",
+          "ruleIndex": 27,
+          "level": "error",
+          "message": {
+            "text": "La route publique `GET /` (sans contrôle de connexion) lit email, telephone des personnes : ces coordonnées sont servies à n'importe quel visiteur ou robot (aspiration, démarchage) alors que la page n'en a pas besoin Correction : Ne sélectionner que les colonnes nécessaires à l'affichage public (ex. prénom) ; réserver les coordonnées aux utilisateurs connectés et concernés (middleware d'authentification), ou passer par une messagerie interne"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "routes/trajets.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 17,
+                  "snippet": {
+                    "text": "const sql = \"SELECT t.*, m.prenom, m.telephone, m.email, m.avatar FROM trajets t JOIN membres m ON m.id = t.conducteur_id \" +"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "rgpd.exposition_donnees:routes/trajets.js:const sql = \"SELECT t.*, m.prenom, m.telephone, m.email, m.avatar FROM trajets t JOIN membres m ON m.id = t.conducteur_id \" +"
+          },
+          "properties": {
+            "axis": "rgpd",
+            "severity": "critique",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "S",
+            "refs": [
+              "RGPD art. 5.1.c",
+              "RGPD art. 25",
+              "RGPD art. 32"
+            ]
+          }
+        },
+        {
+          "ruleId": "rgpd.information_absente",
+          "ruleIndex": 28,
+          "level": "warning",
+          "message": {
+            "text": "Le site collecte des données personnelles (e-mail, téléphone, identité…) mais ne contient ni politique de confidentialité ni mentions légales : les personnes ne sont pas informées de la finalité, de la durée de conservation ni de leurs droits Correction : Ajouter une page « Données personnelles » liée depuis chaque formulaire et le pied de page : responsable du traitement, finalité, base légale, destinataires, durée de conservation, droits (accès, rectification, effacement) et contact ; ajouter une phrase d'information sous le formulaire"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "views/index.ejs",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 38,
+                  "snippet": {
+                    "text": "<input type=\"email\" id=\"email\" name=\"email\" autocomplete=\"email\">"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "rgpd.information_absente:views/index.ejs:<input type=\"email\" id=\"email\" name=\"email\" autocomplete=\"email\">"
+          },
+          "properties": {
+            "axis": "rgpd",
+            "severity": "majeure",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "S",
+            "refs": [
+              "RGPD art. 12",
+              "RGPD art. 13",
+              "LCEN art. 6"
+            ]
+          }
+        },
+        {
+          "ruleId": "rgpd.effacement_impossible",
+          "ruleIndex": 29,
+          "level": "warning",
+          "message": {
+            "text": "La table `membres` stocke des personnes (e-mail…) mais aucun code ne permet de supprimer un compte ni de purger les données, et aucune durée de conservation n'est documentée : droit à l'effacement et limitation de la conservation non respectés Correction : Ajouter une route authentifiée de suppression de compte (`DELETE FROM membres WHERE id = ?` et les données liées, ou anonymisation) et une purge planifiée des comptes inactifs ; documenter la durée de conservation dans la politique de confidentialité"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "db.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 6,
+                  "snippet": {
+                    "text": "db.run(`CREATE TABLE IF NOT EXISTS membres (id INTEGER PRIMARY KEY, prenom TEXT, email TEXT UNIQUE,"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "rgpd.effacement_impossible:db.js:db.run(`CREATE TABLE IF NOT EXISTS membres (id INTEGER PRIMARY KEY, prenom TEXT, email TEXT UNIQUE,"
+          },
+          "properties": {
+            "axis": "rgpd",
+            "severity": "majeure",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "S",
+            "refs": [
+              "RGPD art. 17",
+              "RGPD art. 5.1.e"
+            ]
+          }
+        },
+        {
+          "ruleId": "secu.helmet_absent",
+          "ruleIndex": 30,
           "level": "warning",
           "message": {
             "text": "Application Express sans helmet : en-têtes de sécurité absents (CSP, X-Frame-Options, HSTS, nosniff) et X-Powered-By exposé Correction : npm i helmet, puis `app.use(helmet())` juste après la création de l'application"
@@ -2226,7 +2422,7 @@
         },
         {
           "ruleId": "secu.cookie_session",
-          "ruleIndex": 27,
+          "ruleIndex": 31,
           "level": "warning",
           "message": {
             "text": "Cookie sans HttpOnly : un script injecté (XSS) peut lire et voler le cookie de session Correction : Mettre `httpOnly: true` (valeur par défaut d'express-session : supprimer la ligne)"
@@ -2265,7 +2461,7 @@
         },
         {
           "ruleId": "secu.static_racine",
-          "ruleIndex": 28,
+          "ruleIndex": 32,
           "level": "error",
           "message": {
             "text": "express.static sert la racine du projet : .env, base SQLite, code serveur et package.json sont téléchargeables Correction : Servir uniquement le dossier public : `app.use(express.static(path.join(__dirname, 'public')))`"
@@ -2303,7 +2499,7 @@
         },
         {
           "ruleId": "secu.injection_sql",
-          "ruleIndex": 29,
+          "ruleIndex": 33,
           "level": "error",
           "message": {
             "text": "Requête SQL construite par concaténation de `ville` (donnée de la requête HTTP) : injection SQL possible Correction : Utiliser une requête paramétrée : placeholder `?` dans le SQL et la valeur dans le tableau de paramètres (pour LIKE : `LIKE ?` avec `'%' + valeur + '%'` en paramètre)"
@@ -2341,7 +2537,7 @@
         },
         {
           "ruleId": "secu.eval",
-          "ruleIndex": 30,
+          "ruleIndex": 34,
           "level": "error",
           "message": {
             "text": "eval() exécute du code fourni par l'utilisateur : exécution de code arbitraire sur le serveur Correction : Supprimer eval : remplacer par JSON.parse, une table de fonctions autorisées ou des filtres explicites (ex. comparer des champs connus)"
@@ -2379,7 +2575,7 @@
         },
         {
           "ruleId": "secu.xss_ejs",
-          "ruleIndex": 31,
+          "ruleIndex": 35,
           "level": "error",
           "message": {
             "text": "`<%- c.texte %>` affiche la valeur sans échappement HTML : XSS stockée/réfléchie si elle vient d'un utilisateur Correction : Remplacer par `<%= c.texte %>` (échappé) ; si du HTML est voulu, le nettoyer avant avec DOMPurify/sanitize-html"
@@ -2417,7 +2613,7 @@
         },
         {
           "ruleId": "secu.hash_faible",
-          "ruleIndex": 32,
+          "ruleIndex": 36,
           "level": "error",
           "message": {
             "text": "Mots de passe hachés en SHA1 sans sel : cassables en quelques secondes (tables arc-en-ciel, GPU) Correction : Utiliser bcrypt (`await bcrypt.hash(mdp, 12)` / `bcrypt.compare`) ou argon2id ; migrer les hash existants à la prochaine connexion"
@@ -2456,8 +2652,8 @@
         },
         {
           "ruleId": "secu.alea_faible",
-          "ruleIndex": 33,
-          "level": "warning",
+          "ruleIndex": 37,
+          "level": "note",
           "message": {
             "text": "Jeton de sécurité généré avec Math.random() : valeur prédictible, un attaquant peut deviner le jeton (réinitialisation de mot de passe…) Correction : Utiliser `crypto.randomBytes(32).toString('hex')` ou `crypto.randomUUID()`, et stocker le jeton haché avec une expiration"
           },
@@ -2482,7 +2678,7 @@
           },
           "properties": {
             "axis": "securite",
-            "severity": "majeure",
+            "severity": "mineure",
             "confidence": 1.0,
             "source": "static",
             "effort": "S",
@@ -2494,7 +2690,7 @@
         },
         {
           "ruleId": "secu.env_commite",
-          "ruleIndex": 34,
+          "ruleIndex": 38,
           "level": "error",
           "message": {
             "text": "Fichier .env versionné : ses secrets (SESSION_SECRET, GEOCODAGE_CLE) sont lisibles par toute personne ayant accès au dépôt et à son historique Correction : Retirer le fichier (git rm --cached), ajouter `.env` au .gitignore, fournir un .env.example sans valeurs et révoquer/régénérer chaque secret exposé"
@@ -2526,7 +2722,7 @@
         },
         {
           "ruleId": "secu.secret_en_dur",
-          "ruleIndex": 35,
+          "ruleIndex": 39,
           "level": "error",
           "message": {
             "text": "Valeur de repli en dur pour SESSION_SECRET : si la variable manque, le secret publié dans le code est utilisé (jetons/sessions forgeables, accès aux services) Correction : Lire la valeur depuis une variable d'environnement sans valeur par défaut (arrêter l'application si elle manque), puis révoquer et régénérer le secret exposé"
@@ -2559,6 +2755,230 @@
             "refs": [
               "CWE-798",
               "OWASP A07"
+            ]
+          }
+        },
+        {
+          "ruleId": "green.requetes",
+          "ruleIndex": 40,
+          "level": "warning",
+          "message": {
+            "text": "Un appel HTTP de géocodage part, l'un après l'autre, pour chaque trajet de la liste (N+1) : chaque affichage de la page d'accueil fait donc N allers-retours réseau, et les mêmes adresses sont géocodées à nouveau à chaque requête Correction : Stocker latitude et longitude en base quand le trajet est créé, ou ajouter un cache en mémoire par adresse et ne géocoder qu'une fois chaque adresse distincte (Promise.all sur les adresses uniques)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "routes/trajets.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 26,
+                  "snippet": {
+                    "text": "trajet.position = await coordonnees(trajet.depart);"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "green.requetes:routes/trajets.js:trajet.position = await coordonnees(trajet.depart);"
+          },
+          "properties": {
+            "axis": "green",
+            "severity": "majeure",
+            "confidence": 1.0,
+            "source": "claude",
+            "effort": "S",
+            "refs": [
+              "RGESN"
+            ]
+          }
+        },
+        {
+          "ruleId": "green.requetes",
+          "ruleIndex": 40,
+          "level": "note",
+          "message": {
+            "text": "La requête renvoie toutes les colonnes de trajets (t.*) et tous les trajets qui correspondent, sans LIMIT ni pagination (ligne 18 : seulement un ORDER BY). Le volume transféré et rendu grossit avec la table Correction : Ne sélectionner que les colonnes affichées et ajouter « LIMIT ? OFFSET ? » avec des paramètres de pagination tirés de req.query"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "routes/trajets.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 17,
+                  "snippet": {
+                    "text": "const sql = \"SELECT t.*, m.prenom, m.telephone, m.email, m.avatar FROM trajets t JOIN membres m ON m.id = t.conducteur_id \" +"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "green.requetes:routes/trajets.js:const sql = \"SELECT t.*, m.prenom, m.telephone, m.email, m.avatar FROM trajets t JOIN membres m ON m.id = t.conducteur_id \" +"
+          },
+          "properties": {
+            "axis": "green",
+            "severity": "mineure",
+            "confidence": 1.0,
+            "source": "claude",
+            "effort": "S",
+            "refs": [
+              "RGESN"
+            ]
+          }
+        },
+        {
+          "ruleId": "green.requetes",
+          "ruleIndex": 40,
+          "level": "warning",
+          "message": {
+            "text": "Le filtrage se fait en JavaScript après avoir chargé toutes les lignes depuis la base, alors qu'il pourrait réduire le résultat directement en SQL Correction : Traduire les critères de filtre en clauses WHERE paramétrées dans la requête SQL au lieu de filtrer le tableau en mémoire"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "routes/trajets.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 23,
+                  "snippet": {
+                    "text": "liste = lignes.filter(function (trajet) { return eval(req.query.filtre); });"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "green.requetes:routes/trajets.js:liste = lignes.filter(function (trajet) { return eval(req.query.filtre); });"
+          },
+          "properties": {
+            "axis": "green",
+            "severity": "majeure",
+            "confidence": 1.0,
+            "source": "claude",
+            "effort": "S",
+            "refs": [
+              "RGESN"
+            ]
+          }
+        },
+        {
+          "ruleId": "green.requetes",
+          "ruleIndex": 40,
+          "level": "note",
+          "message": {
+            "text": "La requête fait un SELECT * et renvoie tous les commentaires du trajet, sans LIMIT ni pagination Correction : Ne sélectionner que les colonnes affichées (auteur, texte, date) et ajouter `ORDER BY ... LIMIT ? OFFSET ?`"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "routes/trajets.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 38,
+                  "snippet": {
+                    "text": "db.all(\"SELECT * FROM commentaires WHERE trajet_id = ?\", [trajet.id], function (err2, commentaires) {"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "green.requetes:routes/trajets.js:db.all(\"SELECT * FROM commentaires WHERE trajet_id = ?\", [trajet.id], function (err2, commentaires) {"
+          },
+          "properties": {
+            "axis": "green",
+            "severity": "mineure",
+            "confidence": 0.95,
+            "source": "claude",
+            "effort": "S",
+            "refs": [
+              "RGESN"
+            ]
+          }
+        },
+        {
+          "ruleId": "rgpd.donnees_vers_tiers",
+          "ruleIndex": 41,
+          "level": "warning",
+          "message": {
+            "text": "Une donnée personnelle (`adresse`) est envoyée à un service externe : sous-traitance non encadrée (contrat art. 28, transfert hors UE possible), à mentionner dans la politique de confidentialité Correction : Vérifier que le prestataire est sous contrat de sous-traitance et hébergé dans l'UE (ou couvert par une décision d'adéquation), n'envoyer que le minimum (ex. ville plutôt qu'adresse complète), mettre les résultats en cache et citer ce destinataire dans la politique de confidentialité"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "routes/trajets.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 9,
+                  "snippet": {
+                    "text": "const { data } = await axios.get(process.env.GEOCODAGE_URL, {"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "rgpd.donnees_vers_tiers:routes/trajets.js:const { data } = await axios.get(process.env.GEOCODAGE_URL, {"
+          },
+          "properties": {
+            "axis": "rgpd",
+            "severity": "majeure",
+            "confidence": 0.9,
+            "source": "static",
+            "effort": "S",
+            "refs": [
+              "RGPD art. 28",
+              "RGPD art. 44",
+              "RGPD art. 5.1.c"
+            ]
+          }
+        },
+        {
+          "ruleId": "green.requetes",
+          "ruleIndex": 40,
+          "level": "note",
+          "message": {
+            "text": "Après chaque réservation, location.reload() recharge toute la page : le HTML, les scripts, les tuiles de carte et l'état des places sont tous redemandés alors que la réponse du POST suffirait à mettre la vue à jour Correction : Faire renvoyer par /api/reserver/:id le nouveau nombre de places en JSON, puis mettre à jour uniquement les éléments .place dans le DOM sans appeler location.reload()"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "public/js/carte.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 18,
+                  "snippet": {
+                    "text": "fetch(\"/api/reserver/\" + id, { method: \"POST\" }).then(function () { location.reload(); });"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "green.requetes:public/js/carte.js:fetch(\"/api/reserver/\" + id, { method: \"POST\" }).then(function () { location.reload(); });"
+          },
+          "properties": {
+            "axis": "green",
+            "severity": "mineure",
+            "confidence": 0.9,
+            "source": "claude",
+            "effort": "S",
+            "refs": [
+              "RGESN"
             ]
           }
         }
