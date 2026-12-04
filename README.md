@@ -54,8 +54,10 @@ L'export **SARIF 2.1.0** s'importe dans GitHub Code Scanning et dans les IDE.
 24 défauts relevés à la main dans [verify/groundtruth/audit-00-echauffement.json](verify/groundtruth/audit-00-echauffement.json) (19 obligatoires, 5 discutables). Un défaut est trouvé si un constat vérifié porte sur le même fichier et le même axe à ± 3 lignes.
 
 ```bash
-python -m verify.metrics runs/<run_id> --md
+python -m verify.metrics runs/<run_id> --md      # tableaux + matrices de confusion
 ```
+
+La matrice de confusion par axe apparie les constats aux défauts attendus par position seulement (même fichier, ± 3 lignes) : un constat bien placé mais rangé dans le mauvais axe sort de la diagonale. La ligne ∅ compte les faux positifs, la colonne ∅ les défauts manqués. Le dashboard l'affiche en heatmap (onglet « vérité terrain »).
 
 <!-- METRICS:START — mis à jour par le chemin D après les runs finaux -->
 | Axe | Trouvés | Faux positifs | Manqués | Précision | Rappel |
@@ -66,6 +68,27 @@ python -m verify.metrics runs/<run_id> --md
 | Qualité du code | 0 | 0 | 1 | — | 0% |
 | Vie privée / RGPD | 0 | 0 | 2 | — | 0% |
 | **Total** | **1** | **0** | **18** | **100%** | **5%** |
+
+#### Matrice de confusion
+
+| Axe attendu ↓ / axe trouvé → | Accessibilité | Sécurité | Green IT | Qualité du code | Vie privée / RGPD | ∅ |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|
+| Accessibilité | **1** | · | · | · | · | 7 |
+| Sécurité | · | · | · | · | · | 3 |
+| Green IT | · | · | · | · | · | 5 |
+| Qualité du code | · | · | · | · | · | 1 |
+| Vie privée / RGPD | · | · | · | · | · | 2 |
+| ∅ | · | · | · | · | · | · |
+
+*Ligne ∅ : faux positifs (rien d'attendu à cet endroit). Colonne ∅ : défauts manqués.*
+
+| Sévérité attendue ↓ / trouvée → | critique | majeure | mineure |
+|---|:-:|:-:|:-:|
+| critique | · | · | · |
+| majeure | · | **1** | · |
+| mineure | · | · | · |
+
+*Sur les défauts trouvés uniquement.*
 
 *Mesure intermédiaire (base commune seule, un check). Mise à jour après l'intégration des chemins A, B et C.*
 <!-- METRICS:END -->

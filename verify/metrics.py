@@ -66,6 +66,81 @@ def evaluate(findings: list[dict], expected: list[dict]) -> dict:
     }
 
 
+NONE = "∅"
+
+
+def confusion(findings: list[dict], expected: list[dict]) -> dict:
+    """Matrices de confusion par axe et par sévérité.
+
+    Appariement par position seulement (même fichier, ± 3 lignes), en préférant le même axe :
+    un constat bien placé mais rangé dans le mauvais axe tombe hors diagonale.
+    Axe : ligne = axe attendu, colonne = axe trouvé ; ligne ∅ = faux positif, colonne ∅ = manqué.
+    Sévérité : sur les paires appariées uniquement.
+    Les attendus « optional » sont exclus (ni manqués, ni faux positifs s'ils sont trouvés).
+    """
+    findings = [f for f in findings if f.get("status") != "rejected"]
+    pairs = []
+    for i, f in enumerate(findings):
+        for j, g in enumerate(expected):
+            d = _distance(f, {**g, "axis": f["axis"]})  # position seule
+            if d is not None:
+                pairs.append((d + (0 if f["axis"] == g["axis"] else 0.5), i, j))
+    f_used, g_used, matched = set(), set(), []
+    for _, i, j in sorted(pairs):
+        if i in f_used or j in g_used:
+            continue
+        f_used.add(i)
+        g_used.add(j)
+        matched.append((findings[i], expected[j]))
+
+    cells: dict[tuple, int] = {}
+    def add(r, c):
+        cells[r, c] = cells.get((r, c), 0) + 1
+    for f, g in matched:
+        if not g.get("optional"):
+            add(g["axis"], f["axis"])
+    for i, f in enumerate(findings):
+        if i not in f_used:
+            add(NONE, f["axis"])
+    for j, g in enumerate(expected):
+        if j not in g_used and not g.get("optional"):
+            add(g["axis"], NONE)
+    used = {a for rc in cells for a in rc}
+    axes = [a for a in AXES if a in used] + [NONE]
+    sev = ["critique", "majeure", "mineure"]
+    sev_cells: dict[tuple, int] = {}
+    for f, g in matched:
+        if not g.get("optional"):
+            sev_cells[g["severity"], f["severity"]] = sev_cells.get((g["severity"], f["severity"]), 0) + 1
+    return {
+        "axis": {"labels": axes, "matrix": [[cells.get((r, c), 0) for c in axes] for r in axes]},
+        "severity": {"labels": sev, "matrix": [[sev_cells.get((r, c), 0) for c in sev] for r in sev]},
+    }
+
+
+def _label(k: str) -> str:
+    return {NONE: "∅"}.get(k) or AXES.get(k, k)
+
+
+def confusion_markdown(cm: dict) -> str:
+    out = []
+    for key, title, none_note in (
+            ("axis", "Axe attendu ↓ / axe trouvé →",
+             "Ligne ∅ : faux positifs (rien d'attendu à cet endroit). Colonne ∅ : défauts manqués."),
+            ("severity", "Sévérité attendue ↓ / trouvée →", "Sur les défauts trouvés uniquement.")):
+        labels, mx = cm[key]["labels"], cm[key]["matrix"]
+        if key == "severity" and not any(map(any, mx)):
+            continue
+        out += [f"| {title} | " + " | ".join(_label(c) for c in labels) + " |",
+                "|---|" + ":-:|" * len(labels)]
+        for r, row in zip(labels, mx):
+            cells = [(f"**{v}**" if (r == c and r != NONE and v) else (str(v) if v else "·"))
+                     for c, v in zip(labels, row)]
+            out.append(f"| {_label(r)} | " + " | ".join(cells) + " |")
+        out += ["", f"*{none_note}*", ""]
+    return "\n".join(out).rstrip()
+
+
 def to_markdown(m: dict) -> str:
     pct = lambda x: "—" if x is None else f"{x:.0%}"  # noqa: E731
     out = ["| Axe | Trouvés | Faux positifs | Manqués | Précision | Rappel |",
@@ -89,7 +164,10 @@ def main(argv=None) -> None:
     m = evaluate(findings, gt["expected"])
     if a.md:
         print(to_markdown(m))
+        print("\n#### Matrice de confusion\n")
+        print(confusion_markdown(confusion(findings, gt["expected"])))
     else:
+        m["confusion"] = confusion(findings, gt["expected"])
         print(json.dumps(m, ensure_ascii=False, indent=2))
 
 

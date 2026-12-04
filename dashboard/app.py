@@ -26,6 +26,7 @@ from core import registry
 from core.contracts import AXES, Finding
 from core.events import RUNS_DIR
 from report import summarize
+from verify import metrics
 from report.scoring import cost
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -119,6 +120,23 @@ def run_detail(run_id: str):
     return {"id": run_id, "findings": fs, "events": _events(d), "cost": c,
             "summary": summarize(kept, run_id), "axes": AXES,
             "report_md": (d / "report.md").read_text(encoding="utf-8") if (d / "report.md").is_file() else ""}
+
+
+@app.get("/api/runs/{run_id}/groundtruth")
+def groundtruth(run_id: str):
+    """Précision, rappel et matrices de confusion si une vérité terrain existe pour ce dépôt."""
+    d = _run_dir(run_id)
+    inv = next((e for e in _events(d) if e.get("stage") == "inventory"), {})
+    repo = Path(inv.get("repo", "")).name
+    gt_file = metrics.GT_DIR / f"{repo}.json"
+    if not repo or not gt_file.is_file():
+        return {"available": False, "repo": repo}
+    expected = _read_json(gt_file, {}).get("expected", [])
+    fs = _findings(d)
+    m = metrics.evaluate(fs, expected)
+    m.update(available=True, repo=repo, confusion=metrics.confusion(fs, expected),
+             labels={**AXES, metrics.NONE: "∅"})
+    return m
 
 
 class Feedback(BaseModel):

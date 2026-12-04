@@ -41,6 +41,9 @@ def main(argv=None) -> None:
             m = metrics.evaluate(json.loads((rd / "findings.json").read_text(encoding="utf-8")), gt["expected"])
             print("\nPrécision / rappel sur audit-00 (à recopier dans le README) :\n")
             print(metrics.to_markdown(m))
+            print("\n#### Matrice de confusion\n")
+            print(metrics.confusion_markdown(metrics.confusion(
+                json.loads((rd / "findings.json").read_text(encoding="utf-8")), gt["expected"])))
             print("\nManqués :", ", ".join(m["missed"]) or "aucun")
             print("Faux positifs :", ", ".join(m["false_positives"]) or "aucun")
 
