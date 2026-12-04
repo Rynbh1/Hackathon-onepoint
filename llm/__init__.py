@@ -5,7 +5,9 @@ optionnels : audit.py lie ctx une fois pour toutes, donc les checks appellent ju
 """
 from __future__ import annotations
 
+import re
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from core.contracts import FINDINGS_SCHEMA, Finding
@@ -14,6 +16,9 @@ from . import claude, ollama
 
 PROMPTS_DIR = Path(__file__).resolve().parent.parent / "prompts"
 CLAUDE_ALIASES = ("sonnet", "opus", "haiku", "fable")
+FILE_WORKERS = 8  # fichiers d'un check traités en parallèle ; chaque backend plafonne ses propres appels
+LOCAL_MAX_CHARS = ollama.NUM_CTX * 2  # code dense ≈ 2 caractères/token : au-delà, Ollama tronquerait en silence
+NUM_PREFIX = re.compile(r"^\s*\d+:\s?")  # le 4B recopie parfois le numéro de ligne qu'on lui montre
 
 
 class LLMError(RuntimeError):
@@ -62,7 +67,7 @@ def ask(prompt: str, *, model: str, schema: dict | None = None, files: list[str]
     if ctx:
         ctx.emit(ctx.run_id, "llm", task_id, "error" if error else "ok", model=model,
                  tokens_in=usage.get("tokens_in", 0), tokens_out=usage.get("tokens_out", 0),
-                 ms=int((time.monotonic() - started) * 1000), backend=backend,
+                 ms=usage.get("ms") or int((time.monotonic() - started) * 1000), backend=backend,
                  cost_usd=usage.get("cost_usd", 0.0), attempts=attempt,
                  **({"error": repr(error)[:300]} if error else {}))
     if error:
@@ -70,32 +75,95 @@ def ask(prompt: str, *, model: str, schema: dict | None = None, files: list[str]
     return answer
 
 
-def run_llm_check(check, files: list[str], ctx) -> list[Finding]:
-    """Exécution naïve d'un check à prompt : 1 fichier = 1 appel.
+def route(check, n_lines: int, n_chars: int, ctx) -> str:
+    """Le modèle qui traite ce check sur ce fichier.
 
-    Le chemin A la remplace (planificateur, routeur, cascade vers Claude).
+    - local / cloud : le mode impose le backend ; check.model n'est pris que s'il est de ce backend.
+    - hybride : check.model s'il est fixé ; sinon Claude pour les checks llm_cloud et les fichiers
+      trop longs pour le 4B, le 4B pour tout le reste.
     """
-    template = (PROMPTS_DIR / check.prompt).read_text(encoding="utf-8")
-    local = check.kind == "llm_local"
-    model = check.model or ctx.config["models"]["local" if local else "cloud"]
-    findings = []
-    for rel in files:
-        numbered = "\n".join(f"{i}: {line}" for i, line in enumerate(ctx.read(rel).split("\n"), 1))
-        # str.replace et pas .format : le code audité contient des accolades
-        prompt = template.replace("{file}", rel).replace("{content}", numbered)
+    models, pinned = ctx.config["models"], check.model
+    if ctx.mode == "local":
+        return pinned if pinned and not is_claude(pinned) else models["local"]
+    if ctx.mode == "cloud":
+        return pinned if pinned and is_claude(pinned) else models["cloud"]
+    if pinned:
+        return pinned
+    too_long = n_lines > ctx.config["limits"]["local_max_lines"] or n_chars > LOCAL_MAX_CHARS
+    return models["cloud"] if check.kind == "llm_cloud" or too_long else models["local"]
+
+
+def evidence_at(evidence: str, line: int, lines: list[str], slack: int = 3) -> bool:
+    """L'extrait cité est-il dans le fichier à line ± slack ? Espaces ignorés, extrait partiel accepté."""
+    ev = " ".join(NUM_PREFIX.sub("", evidence).split())
+    window = " ".join(" ".join(lines[max(line - 1 - slack, 0): max(line + slack, 0)]).split())
+    return bool(ev) and ev in window
+
+
+def doubt(items: list, lines: list[str], confidence_min: float) -> str:
+    """Raison d'escalader la réponse du 4B vers Claude, ou "" si elle est crédible.
+
+    La sévérité n'est pas un critère ici : le vérificateur (chemin D) relit déjà critiques et majeures.
+    """
+    for it in items:
         try:
-            answer = ctx.ask(prompt, model=model, schema=FINDINGS_SCHEMA, files=[rel], task_id=check.id)
-        except LLMError:  # déjà tracé dans events.jsonl ; la cascade (étape 2) escaladera
-            continue
-        for item in answer.get("findings", []):
-            try:
-                findings.append(Finding(
-                    axis=check.axis, check_id=check.id, file=rel,
-                    line=int(item["line"]), evidence=str(item["evidence"]),
-                    problem=str(item["problem"]), fix=str(item["fix"]),
-                    severity=item["severity"], confidence=float(item.get("confidence", 0.5)),
-                    refs=list(check.refs), source="claude" if is_claude(model) else "local",
-                ))
-            except (KeyError, TypeError, ValueError) as e:  # sortie LLM non fiable : item jeté
-                ctx.emit(ctx.run_id, "llm_parse", check.id, "error", model=model, file=rel, error=repr(e))
+            if float(it["confidence"]) < confidence_min:
+                return f"confiance {it['confidence']} < {confidence_min} (ligne {it['line']})"
+            if not evidence_at(str(it["evidence"]), int(it["line"]), lines):
+                return f"preuve absente à la ligne {it['line']} ± 3"
+        except (KeyError, TypeError, ValueError):
+            return "constat mal formé"
+    return ""
+
+
+def run_llm_check(check, files: list[str], ctx) -> list[Finding]:
+    """Un appel LLM par fichier, fichiers en parallèle. Modèle choisi par route(), cascade par doubt()."""
+    template = (PROMPTS_DIR / check.prompt).read_text(encoding="utf-8")
+    with ThreadPoolExecutor(FILE_WORKERS) as pool:
+        per_file = list(pool.map(lambda rel: _check_file(check, template, rel, ctx), files))
+    return [f for found in per_file for f in found]
+
+
+def _check_file(check, template: str, rel: str, ctx) -> list[Finding]:
+    lines = ctx.read(rel).split("\n")
+    numbered = "\n".join(f"{i}: {line}" for i, line in enumerate(lines, 1))
+    # str.replace et pas .format : le code audité contient des accolades
+    prompt = template.replace("{file}", rel).replace("{content}", numbered)
+    model = route(check, len(lines), len(numbered), ctx)
+
+    def call(m: str) -> list:
+        return ctx.ask(prompt, model=m, schema=FINDINGS_SCHEMA, files=[rel], task_id=check.id).get("findings", [])
+
+    items, reason = [], ""
+    try:
+        items = call(model)
+        if ctx.mode == "hybride" and not is_claude(model):
+            reason = doubt(items, lines, ctx.config["limits"]["confidence_min"])
+    except LLMError:  # déjà tracé dans events.jsonl
+        if ctx.mode != "hybride" or is_claude(model):
+            return []
+        reason = "échec du 4B"
+    if reason:  # cascade : Claude refait la tâche et sa réponse remplace celle du 4B
+        cloud = check.model if check.model and is_claude(check.model) else ctx.config["models"]["cloud"]
+        ctx.emit(ctx.run_id, "cascade", check.id, model=cloud, file=rel, reason=reason)
+        try:
+            items, model = call(cloud), cloud
+        except LLMError:
+            pass  # on garde la réponse du 4B : le vérificateur (chemin D) tranchera
+    return _to_findings(items, check, rel, model, ctx)
+
+
+def _to_findings(items: list, check, rel: str, model: str, ctx) -> list[Finding]:
+    findings = []
+    for item in items:
+        try:
+            findings.append(Finding(
+                axis=check.axis, check_id=check.id, file=rel,
+                line=int(item["line"]), evidence=NUM_PREFIX.sub("", str(item["evidence"])).strip(),
+                problem=str(item["problem"]), fix=str(item["fix"]),
+                severity=item["severity"], confidence=float(item.get("confidence", 0.5)),
+                refs=list(check.refs), source="claude" if is_claude(model) else "local",
+            ))
+        except (KeyError, TypeError, ValueError) as e:  # sortie LLM non fiable : item jeté
+            ctx.emit(ctx.run_id, "llm_parse", check.id, "error", model=model, file=rel, error=repr(e))
     return findings

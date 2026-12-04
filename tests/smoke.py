@@ -1,4 +1,7 @@
-"""Smoke test : python tests/smoke.py — doit afficher "smoke OK" avant chaque merge dans main."""
+"""Smoke test : python tests/smoke.py — doit afficher "smoke OK" avant chaque merge dans main.
+
+Mode static : aucun vrai modèle appelé (ni Ollama ni Claude), donc rapide, gratuit et sans dépendance.
+"""
 import json
 import sys
 from pathlib import Path
@@ -9,7 +12,7 @@ sys.path.insert(0, str(ROOT))
 import audit  # noqa: E402
 from core.contracts import Finding  # noqa: E402
 
-run_dir = audit.main([str(ROOT / "tests" / "fixture")])
+run_dir = audit.main([str(ROOT / "tests" / "fixture"), "--mode", "static"])
 
 found = json.loads((run_dir / "findings.json").read_text(encoding="utf-8"))
 lines = sorted(f["line"] for f in found if f["check_id"] == "a11y.img_alt")
