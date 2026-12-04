@@ -71,7 +71,7 @@ def run_tests(files, ctx):
         out.append(_f("quality.tests_absents", rel, lines, _line(lines, key), "majeure",
                       "Aucun test automatisé (ni fichier de test, ni script `npm test`) : chaque modification peut casser "
                       "une fonctionnalité sans que personne ne le voie",
-                      "Ajouter des tests (ex. `tests/trajets.test.js` avec `node:test` et `supertest`) et le script "
+                      "Ajouter des tests (ex. `tests/app.test.js` avec `node:test` et `supertest`) et le script "
                       "`\"test\": \"node --test tests/\"`",
                       0.9))
     return out
