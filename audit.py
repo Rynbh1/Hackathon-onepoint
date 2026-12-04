@@ -1,6 +1,7 @@
 """CLI de l'agent d'audit — chemin A.
 
 python audit.py <dépôt> [--mode hybride|local|cloud|static] [--axes a11y,securite] [--out reports/audit-finale.md]
+                         [--no-memory] [--forget]
 """
 from __future__ import annotations
 
@@ -19,6 +20,7 @@ from pathlib import Path
 import yaml
 
 import llm
+import memory
 import report
 import verify
 from core import events, inventory, registry
@@ -38,6 +40,8 @@ def main(argv: list[str] | None = None) -> Path:
     p.add_argument("--axes", help=f"liste séparée par des virgules parmi : {','.join(AXES)}")
     p.add_argument("--out", type=Path, help="copie du rapport, ex. reports/audit-finale.md")
     p.add_argument("--config", type=Path, default=ROOT / "config.yaml")
+    p.add_argument("--no-memory", action="store_true", help="ni lire ni écrire la mémoire (.memory/)")
+    p.add_argument("--forget", action="store_true", help="effacer la mémoire de ce dépôt avant le run")
     args = p.parse_args(argv)
 
     if not args.repo.is_dir():
@@ -61,6 +65,10 @@ def main(argv: list[str] | None = None) -> Path:
     ctx = Ctx(repo=repo, run_id=run_id, mode=mode, config=config, inventory=inv,
               ask=llm.ask, emit=events.emit)
     ctx.ask = functools.partial(llm.ask, ctx=ctx)  # config, dépôt et run_id liés à chaque appel LLM
+    mem = memory.open_for(repo, config, enabled=not args.no_memory)
+    if args.forget:
+        mem.forget()
+    memory.attach(run_id, mem)  # llm.ask et le planificateur la retrouvent par run_id
 
     tasks = {}  # check à prompt -> tâches du planificateur
 
@@ -77,6 +85,7 @@ def main(argv: list[str] | None = None) -> Path:
             return []
         events.emit(run_id, "check", check.id, "ok", ms=int((time.monotonic() - t) * 1000),
                     n_files=len(files), n_findings=len(out))
+        mem.saw(check.id, files)
         return out
 
     checks = [c for c in registry.load_checks(config, axes) if mode != "static" or c.kind == "static"]
@@ -99,9 +108,20 @@ def main(argv: list[str] | None = None) -> Path:
         n[f.check_id] += 1
         f.id = f"{f.check_id}-{n[f.check_id]:04d}"
 
+    diff = {}
+    try:
+        diff = mem.commit(run_id, inv, findings, mode)
+        if mem.enabled:
+            events.emit(run_id, "memory", "commit", "ok", **{k: v for k, v in diff.items() if k not in ("new_fps", "resolved_list")})
+    except Exception as e:  # la mémoire ne fait jamais tomber un run
+        print(f"[!] mémoire non mise à jour : {e!r}", file=sys.stderr)
+        events.emit(run_id, "memory", "commit", "error", error=repr(e)[:300])
+    finally:
+        memory.detach(run_id)
+
     (run_dir / "findings.json").write_text(
         json.dumps([f.to_dict() for f in findings], ensure_ascii=False, indent=2), encoding="utf-8")
-    md = report.render(findings, {"repo": repo.name, "run_id": run_id, "mode": mode})
+    md = report.render(findings, {"repo": repo.name, "run_id": run_id, "mode": mode, "memory": diff})
     (run_dir / "report.md").write_text(md, encoding="utf-8")
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
