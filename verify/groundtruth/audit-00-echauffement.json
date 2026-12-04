@@ -1,0 +1,30 @@
+{
+  "repo": "audit-00-echauffement",
+  "note": "Vérité terrain établie à la main (chemin D, 04/12/2026). Un constat attendu est retrouvé si un constat du run porte sur le même fichier et le même axe, à ± 3 lignes (ou sur le fichier entier si line = null). optional = défaut discutable : ni compté dans le rappel, ni compté comme faux positif s'il est trouvé.",
+  "expected": [
+    {"id": "a11y-lang",        "axis": "a11y",     "file": "index.html", "line": 2,    "severity": "majeure",  "label": "<html> sans attribut lang"},
+    {"id": "a11y-img-alt",     "axis": "a11y",     "file": "index.html", "line": 13,   "severity": "majeure",  "label": "logo sans alt"},
+    {"id": "a11y-headings",    "axis": "a11y",     "file": "index.html", "line": 24,   "severity": "mineure",  "label": "saut de niveau de titre h1 -> h4"},
+    {"id": "a11y-div-onclick", "axis": "a11y",     "file": "index.html", "line": 40,   "severity": "critique", "label": "div cliquable inaccessible au clavier"},
+    {"id": "a11y-label",       "axis": "a11y",     "file": "index.html", "line": 49,   "severity": "majeure",  "label": "champ e-mail sans label (placeholder seul)"},
+    {"id": "a11y-outline",     "axis": "a11y",     "file": "style.css",  "line": 64,   "severity": "majeure",  "label": "outline:none sans remplacement"},
+    {"id": "a11y-contrast-1",  "axis": "a11y",     "file": "style.css",  "line": 28,   "severity": "majeure",  "label": "contraste .slogan #c9bfb3 sur #fffaf2"},
+    {"id": "a11y-contrast-2",  "axis": "a11y",     "file": "style.css",  "line": 78,   "severity": "majeure",  "label": "contraste .mentions #d8d0c6 sur #fffaf2"},
+    {"id": "a11y-live",        "axis": "a11y",     "file": "index.html", "line": 33,   "severity": "mineure",  "label": "statut mis à jour sans aria-live", "optional": true},
+    {"id": "secu-secret",      "axis": "securite", "file": "script.js",  "line": 1,    "severity": "critique", "label": "clé Google Maps en dur"},
+    {"id": "secu-xss",         "axis": "securite", "file": "script.js",  "line": 13,   "severity": "critique", "label": "innerHTML avec un paramètre d'URL (XSS)"},
+    {"id": "secu-sri",         "axis": "securite", "file": "index.html", "line": 9,    "severity": "majeure",  "label": "jQuery depuis un CDN sans SRI"},
+    {"id": "green-img-hero",   "axis": "green",    "file": "img/devanture.png", "line": null, "severity": "majeure", "label": "image de 4 Mo"},
+    {"id": "green-img-logo",   "axis": "green",    "file": "img/logo.png",      "line": null, "severity": "majeure", "label": "logo de 790 Ko affiché à 120 px"},
+    {"id": "green-fonts",      "axis": "green",    "file": "index.html", "line": 7,    "severity": "mineure",  "label": "Google Fonts : 3 familles, toutes les graisses"},
+    {"id": "green-jquery",     "axis": "green",    "file": "index.html", "line": 9,    "severity": "mineure",  "label": "jQuery complet non minifié pour 3 usages"},
+    {"id": "green-polling",    "axis": "green",    "file": "script.js",  "line": 59,   "severity": "majeure",  "label": "polling de horaires.json toutes les secondes"},
+    {"id": "rgpd-fonts",       "axis": "rgpd",     "file": "index.html", "line": 7,    "severity": "majeure",  "label": "Google Fonts distantes : IP transmise sans consentement"},
+    {"id": "rgpd-maps",        "axis": "rgpd",     "file": "script.js",  "line": 41,   "severity": "majeure",  "label": "Google Maps chargé sans consentement"},
+    {"id": "rgpd-newsletter",  "axis": "rgpd",     "file": "index.html", "line": 49,   "severity": "mineure",  "label": "collecte d'e-mail sans information ni consentement", "optional": true},
+    {"id": "qualite-catch",    "axis": "qualite",  "file": "script.js",  "line": 28,   "severity": "mineure",  "label": "fetch sans gestion d'erreur"},
+    {"id": "qualite-mix",      "axis": "qualite",  "file": "script.js",  "line": 31,   "severity": "mineure",  "label": "jQuery et API DOM mélangés", "optional": true},
+    {"id": "web-head-script",  "axis": "web",      "file": "index.html", "line": 9,    "severity": "mineure",  "label": "script bloquant dans <head> sans defer", "optional": true},
+    {"id": "web-meta-desc",    "axis": "web",      "file": "index.html", "line": null, "severity": "mineure",  "label": "meta description absente", "optional": true}
+  ]
+}
