@@ -35,8 +35,9 @@ def run_meta(run_dir: Path) -> dict:
 
 
 def write_outputs(findings: list, meta: dict, out: Path) -> str:
-    from . import summarize
+    from . import clean_findings, summarize
     md = render(findings, meta)
+    findings = clean_findings(findings)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(md, encoding="utf-8")
     out.with_suffix(".json").write_text(to_json(findings, meta, summarize(findings, meta.get("run_id", ""))), encoding="utf-8")

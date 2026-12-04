@@ -21,7 +21,7 @@ from pathlib import Path
 from core import events
 from core.contracts import Finding
 
-from . import _norm, check_evidence, dedupe
+from . import DEFAULTS, _norm, cap_severity, check_evidence, dedupe
 
 
 def feedback_fp(run_dir: Path) -> set[str]:
@@ -60,6 +60,7 @@ def union(run_dirs: list[Path], repo: Path | None = None) -> list[Finding]:
         if seen_in[k] > 1:  # retrouvé par plusieurs runs : plus sûr
             f.confidence = min(1.0, round(f.confidence + 0.15 * (seen_in[k] - 1), 2))
         out.append(f)
+    cap_severity(out, DEFAULTS["max_severity"])  # runs produits avant l'ajout du plafond
     n = Counter()
     for f in out:
         n[f.check_id] += 1

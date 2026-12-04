@@ -80,7 +80,8 @@ def cost(run_id: str) -> dict:
             continue
     for e in evts:
         if e.get("stage") == "check":
-            c["checks"] += 1
+            c.setdefault("_check_ids", set()).add(e.get("task_id"))
+            c["checks"] = len(c["_check_ids"])
             c["check_errors"] += e.get("status") == "error"
             prefix = (e.get("task_id") or "").split(".")[0]
             c["axes_checked"].add(FOLDER_AXIS.get(prefix, prefix))
@@ -115,6 +116,11 @@ def cost(run_id: str) -> dict:
             if evts[-1].get("stage") != "report" else int((t1 - t0).total_seconds())
     except (IndexError, KeyError, ValueError):
         pass
+    c.pop("_check_ids", None)
+    n_runs = sum(1 for e in evts if e.get("stage") == "inventory")
+    c["runs"] = n_runs
+    if n_runs > 1:  # union : erreurs comptées une fois par run
+        c["check_errors"] = -(-c["check_errors"] // n_runs)
     cloud_tok = c["cloud"]["tokens_in"] + c["cloud"]["tokens_out"]
     local_kwh = LOCAL_WATTS * c["local"]["ms"] / 3_600_000 / 1000
     c["co2_g"] = round(cloud_tok / 1000 * CLOUD_G_PER_1K_TOKENS + local_kwh * GRID_G_PER_KWH, 2)

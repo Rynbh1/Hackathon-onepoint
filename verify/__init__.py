@@ -28,7 +28,21 @@ DEFAULTS = {
     "review_majeure_below": 0.9,  # majeurs revus si confiance < seuil ou source LLM
     "max_reviews": 60,            # garde-fou coût : nombre max de constats envoyés à Claude
     "workers": 4,
+    # Barème : critique = exploitable, fuite de données ou parcours bloqué. Un défaut Green IT
+    # n'est jamais l'un des trois : il plafonne à majeure, quoi qu'en dise le check ou le LLM.
+    "max_severity": {"green": "majeure"},
 }
+
+
+def cap_severity(findings: list, caps: dict) -> int:
+    """Applique le plafond de sévérité par axe. Renvoie le nombre de constats abaissés."""
+    n = 0
+    for f in findings:
+        cap = caps.get(f.axis)
+        if cap in SEVERITIES and SEVERITIES.index(f.severity) < SEVERITIES.index(cap):
+            f.severity = cap
+            n += 1
+    return n
 
 _WS = re.compile(r"\s+")
 _ELLIPSIS = ("…", "...")
@@ -239,6 +253,7 @@ def verify(findings: list, ctx) -> list:
         with ThreadPoolExecutor(max_workers=cfg["workers"]) as pool:
             list(pool.map(lambda f: _review(f, lines_of(f.file) or [], ctx, model), todo))
 
+    stats["capped"] = cap_severity(deduped, cfg["max_severity"])
     out = deduped + rejected
     stats.update(reviewed=reviewed, claude_rejected=sum(
         1 for f in deduped if f.status == "rejected"),

@@ -8,6 +8,97 @@
           "name": "audit-agent",
           "rules": [
             {
+              "id": "a11y.contrast",
+              "name": "a11y_contrast",
+              "shortDescription": {
+                "text": "Contraste 2.38:1 pour « .details » (#a8a8a8 sur #ffffff, fond de la page supposé) : minimum 4.5:1"
+              },
+              "help": {
+                "text": "Assombrir le texte ou éclaircir le fond pour atteindre 4.5:1 (vérifier avec un outil de contraste)"
+              },
+              "properties": {
+                "tags": [
+                  "Accessibilité",
+                  "RGAA 3.2",
+                  "WCAG 1.4.3"
+                ],
+                "security-severity": "6.0"
+              }
+            },
+            {
+              "id": "a11y.lang",
+              "name": "a11y_lang",
+              "shortDescription": {
+                "text": "Langue de la page non déclarée : les lecteurs d'écran prononcent le texte avec la mauvaise voix"
+              },
+              "help": {
+                "text": "Ajouter `<html lang=\"fr\">`"
+              },
+              "properties": {
+                "tags": [
+                  "Accessibilité",
+                  "RGAA 8.3",
+                  "WCAG 3.1.1"
+                ],
+                "security-severity": "6.0"
+              }
+            },
+            {
+              "id": "a11y.focus_outline",
+              "name": "a11y_focus_outline",
+              "shortDescription": {
+                "text": "« button:focus, .bouton:focus, a:focus » supprime le contour de focus sans le remplacer : on ne voit plus où est le clavier"
+              },
+              "help": {
+                "text": "Supprimer outline:none, ou le remplacer par :focus-visible { outline: 2px solid … }"
+              },
+              "properties": {
+                "tags": [
+                  "Accessibilité",
+                  "RGAA 10.7",
+                  "WCAG 2.4.7"
+                ],
+                "security-severity": "6.0"
+              }
+            },
+            {
+              "id": "a11y.form_label",
+              "name": "a11y_form_label",
+              "shortDescription": {
+                "text": "Champ « ville » sans étiquette : le placeholder « Ville de départ » disparaît à la saisie et ne remplace pas un label"
+              },
+              "help": {
+                "text": "Ajouter un id au champ et un `<label for=\"cet-id\">`…`</label>` visible"
+              },
+              "properties": {
+                "tags": [
+                  "Accessibilité",
+                  "RGAA 11.1",
+                  "WCAG 1.3.1",
+                  "WCAG 4.1.2"
+                ],
+                "security-severity": "6.0"
+              }
+            },
+            {
+              "id": "a11y.headings",
+              "name": "a11y_headings",
+              "shortDescription": {
+                "text": "Titre `<h3>` « `<%= t.depart %>` → `<%= t.arrivee %>` » après un `<h1>` : le niveau h2 est sauté, la navigation par titres devient incohérente"
+              },
+              "help": {
+                "text": "Remplacer par `<h2>` (et ajuster le style en CSS si besoin)"
+              },
+              "properties": {
+                "tags": [
+                  "Accessibilité",
+                  "RGAA 9.1",
+                  "WCAG 1.3.1"
+                ],
+                "security-severity": "3.0"
+              }
+            },
+            {
               "id": "a11y.img_alt",
               "name": "a11y_img_alt",
               "shortDescription": {
@@ -24,17 +115,808 @@
                 ],
                 "security-severity": "6.0"
               }
+            },
+            {
+              "id": "a11y.iframe_title",
+              "name": "a11y_iframe_title",
+              "shortDescription": {
+                "text": "`<iframe>` sans title : le cadre est annoncé sans dire ce qu'il contient"
+              },
+              "help": {
+                "text": "Ajouter title=\"…\" décrivant le contenu du cadre"
+              },
+              "properties": {
+                "tags": [
+                  "Accessibilité",
+                  "RGAA 2.1",
+                  "WCAG 4.1.2"
+                ],
+                "security-severity": "6.0"
+              }
+            },
+            {
+              "id": "a11y.empty_name",
+              "name": "a11y_empty_name",
+              "shortDescription": {
+                "text": "Lien sans nom accessible (icône seule) : un lecteur d'écran annonce juste « lien »"
+              },
+              "help": {
+                "text": "Ajouter un texte visible ou aria-label=\"…\" sur le `<a>`, et aria-hidden=\"true\" sur l'icône"
+              },
+              "properties": {
+                "tags": [
+                  "Accessibilité",
+                  "RGAA 6.2",
+                  "RGAA 11.9",
+                  "WCAG 2.4.4",
+                  "WCAG 4.1.2"
+                ],
+                "security-severity": "6.0"
+              }
+            },
+            {
+              "id": "a11y.generic_link",
+              "name": "a11y_generic_link",
+              "shortDescription": {
+                "text": "Lien « Voir » : hors contexte (liste des liens), on ne sait pas où il mène"
+              },
+              "help": {
+                "text": "Rédiger un intitulé explicite, ex. « Lire l'article sur … »"
+              },
+              "properties": {
+                "tags": [
+                  "Accessibilité",
+                  "RGAA 6.1",
+                  "WCAG 2.4.4"
+                ],
+                "security-severity": "3.0"
+              }
+            },
+            {
+              "id": "green.heavy_deps",
+              "name": "green_heavy_deps",
+              "shortDescription": {
+                "text": "Moment.js (≈ 70 Ko, ≈ 290 Ko avec les locales) chargé pour 1 usage(s) trouvé(s) dans le code"
+              },
+              "help": {
+                "text": "Retirer Moment.js et le remplacer par du JavaScript/CSS natif (Intl.DateTimeFormat pour les dates)"
+              },
+              "properties": {
+                "tags": [
+                  "Green IT",
+                  "RGESN"
+                ],
+                "security-severity": "3.0"
+              }
+            },
+            {
+              "id": "green.image_weight",
+              "name": "green_image_weight",
+              "shortDescription": {
+                "text": "Image de 3 329 Ko (seuil 500 Ko) : chaque visite la retélécharge"
+              },
+              "help": {
+                "text": "Redimensionner à la taille d'affichage, convertir en WebP/AVIF, compresser (viser < 200 Ko), servir un srcset"
+              },
+              "properties": {
+                "tags": [
+                  "Green IT",
+                  "RGESN"
+                ],
+                "security-severity": "6.0"
+              }
+            },
+            {
+              "id": "green.lazy_loading",
+              "name": "green_lazy_loading",
+              "shortDescription": {
+                "text": "Image téléchargée dès l'ouverture de la page, même hors écran"
+              },
+              "help": {
+                "text": "Ajouter loading=\"lazy\" (et width/height pour éviter les sauts de mise en page)"
+              },
+              "properties": {
+                "tags": [
+                  "Green IT",
+                  "RGESN"
+                ],
+                "security-severity": "3.0"
+              }
+            },
+            {
+              "id": "green.minification",
+              "name": "green_minification",
+              "shortDescription": {
+                "text": "Version non minifiée de « leaflet.css » chargée depuis un CDN (2 à 3 fois plus lourde)"
+              },
+              "help": {
+                "text": "Utiliser leaflet.min.css (ou retirer la dépendance)"
+              },
+              "properties": {
+                "tags": [
+                  "Green IT",
+                  "RGESN"
+                ],
+                "security-severity": "3.0"
+              }
+            },
+            {
+              "id": "green.requetes",
+              "name": "green_requetes",
+              "shortDescription": {
+                "text": "Un appel HTTP de géocodage est lancé et attendu pour chaque trajet de la boucle (N+1 séquentiel), et la même adresse de départ est redemandée à chaque fois"
+              },
+              "help": {
+                "text": "Dédupliquer les adresses avec `new Set(liste.map(t => t.depart))`, les géocoder une seule fois via Promise.all (ou un service batch), mettre les résultats en cache dans une Map ou stocker latitude/longitude dans la table trajets"
+              },
+              "properties": {
+                "tags": [
+                  "Green IT",
+                  "RGESN"
+                ],
+                "security-severity": "6.0"
+              }
+            },
+            {
+              "id": "green.blocking_scripts",
+              "name": "green_blocking_scripts",
+              "shortDescription": {
+                "text": "Script tiers « leaflet.js » bloquant dans le `<head>` : l'affichage attend son téléchargement"
+              },
+              "help": {
+                "text": "Ajouter defer (ou le charger en fin de `<body>`), et l'héberger soi-même s'il est tiers"
+              },
+              "properties": {
+                "tags": [
+                  "Green IT",
+                  "RGESN"
+                ],
+                "security-severity": "3.0"
+              }
+            },
+            {
+              "id": "quality.var",
+              "name": "quality_var",
+              "shortDescription": {
+                "text": "3 déclaration(s) `var` dans ce fichier : portée de fonction et remontée (hoisting) source de bugs, variables globales implicites"
+              },
+              "help": {
+                "text": "Remplacer `var` par `const` (ou `let` si la variable est réaffectée) dans tout le fichier"
+              },
+              "properties": {
+                "tags": [
+                  "Qualité du code"
+                ],
+                "security-severity": "3.0"
+              }
+            },
+            {
+              "id": "quality.await_boucle",
+              "name": "quality_await_boucle",
+              "shortDescription": {
+                "text": "`await` dans une boucle : les appels (réseau, base) partent un par un, le temps de réponse croît avec le nombre d'éléments (N+1)"
+              },
+              "help": {
+                "text": "Lancer les appels en parallèle : `await Promise.all(liste.map(async (x) => { ... }))`, ou mettre le résultat en cache / le stocker en base"
+              },
+              "properties": {
+                "tags": [
+                  "Qualité du code"
+                ],
+                "security-severity": "6.0"
+              }
+            },
+            {
+              "id": "quality.erreur_ignoree",
+              "name": "quality_erreur_ignoree",
+              "shortDescription": {
+                "text": "Requête SQL lancée sans callback : en cas d'échec l'erreur est perdue et la route répond comme si l'opération avait réussi"
+              },
+              "help": {
+                "text": "Passer un callback `function (err) { if (err) return next(err); res.send(...); }` et ne répondre qu'une fois l'écriture terminée"
+              },
+              "properties": {
+                "tags": [
+                  "Qualité du code",
+                  "CWE-252",
+                  "CWE-391"
+                ],
+                "security-severity": "6.0"
+              }
+            },
+            {
+              "id": "quality.async_sans_try",
+              "name": "quality_async_sans_try",
+              "shortDescription": {
+                "text": "Callback async avec `await` sans try/catch : Express 4 ne capture pas les promesses rejetées, la requête reste bloquée et Node arrête le processus sur rejet non géré"
+              },
+              "help": {
+                "text": "Entourer le corps de `try { ... } catch (err) { next(err); }` (ou passer à Express 5)"
+              },
+              "properties": {
+                "tags": [
+                  "Qualité du code",
+                  "CWE-248",
+                  "CWE-755"
+                ],
+                "security-severity": "6.0"
+              }
+            },
+            {
+              "id": "quality.promesse_sans_catch",
+              "name": "quality_promesse_sans_catch",
+              "shortDescription": {
+                "text": "Chaîne `.then()` sans `.catch()` : une erreur réseau ou un JSON invalide devient un rejet non géré et l'utilisateur ne reçoit aucun retour"
+              },
+              "help": {
+                "text": "Ajouter `.catch(function (err) { /* message à l'utilisateur */ })` en fin de chaîne et vérifier `r.ok` avant `r.json()`"
+              },
+              "properties": {
+                "tags": [
+                  "Qualité du code",
+                  "CWE-755"
+                ],
+                "security-severity": "3.0"
+              }
+            },
+            {
+              "id": "quality.gestionnaire_erreurs_absent",
+              "name": "quality_gestionnaire_erreurs_absent",
+              "shortDescription": {
+                "text": "Les routes appellent `next(err)` mais aucun middleware d'erreur n'est déclaré : Express renvoie sa page par défaut avec la pile d'appels (hors NODE_ENV=production) et rien n'est journalisé"
+              },
+              "help": {
+                "text": "Ajouter après les routes `app.use(function (err, req, res, next) { console.error(err); res.status(500).render('erreur'); });`"
+              },
+              "properties": {
+                "tags": [
+                  "Qualité du code",
+                  "CWE-209",
+                  "CWE-755"
+                ],
+                "security-severity": "6.0"
+              }
+            },
+            {
+              "id": "quality.tests_absents",
+              "name": "quality_tests_absents",
+              "shortDescription": {
+                "text": "Aucun test automatisé (ni fichier de test, ni script `npm test`) : chaque modification peut casser une fonctionnalité sans que personne ne le voie"
+              },
+              "help": {
+                "text": "Ajouter des tests (ex. `tests/app.test.js` avec `node:test` et `supertest`) et le script `\"test\": \"node --test tests/\"`"
+              },
+              "properties": {
+                "tags": [
+                  "Qualité du code"
+                ],
+                "security-severity": "6.0"
+              }
+            },
+            {
+              "id": "quality.linter_absent",
+              "name": "quality_linter_absent",
+              "shortDescription": {
+                "text": "Aucun linter ni formateur configuré : style incohérent et erreurs simples (variables inutilisées, `==`, promesses oubliées) non détectées"
+              },
+              "help": {
+                "text": "`npm i -D eslint` puis `npx eslint --init`, et ajouter le script `\"lint\": \"eslint .\"`"
+              },
+              "properties": {
+                "tags": [
+                  "Qualité du code"
+                ],
+                "security-severity": "3.0"
+              }
+            },
+            {
+              "id": "quality.engines_absent",
+              "name": "quality_engines_absent",
+              "shortDescription": {
+                "text": "Version de Node non déclarée : l'application peut être lancée sur une version incompatible ou plus maintenue"
+              },
+              "help": {
+                "text": "Ajouter `\"engines\": { \"node\": \">=20\" }` (et un fichier `.nvmrc`)"
+              },
+              "properties": {
+                "tags": [
+                  "Qualité du code"
+                ],
+                "security-severity": "3.0"
+              }
+            },
+            {
+              "id": "quality.dependance_obsolete",
+              "name": "quality_dependance_obsolete",
+              "shortDescription": {
+                "text": "La bibliothèque `moment` est en mode maintenance depuis 2020 (lourde, objets mutables) : plus d'évolutions ni de correctifs à attendre"
+              },
+              "help": {
+                "text": "Remplacer par `Intl.DateTimeFormat` natif, `date-fns` ou `dayjs`"
+              },
+              "properties": {
+                "tags": [
+                  "Qualité du code"
+                ],
+                "security-severity": "3.0"
+              }
+            },
+            {
+              "id": "quality.route_inexistante",
+              "name": "quality_route_inexistante",
+              "shortDescription": {
+                "text": "Le front appelle `POST /api/reserver/…` mais aucune route Express ne correspond : la fonctionnalité ne marche pas (404) et le code est mort"
+              },
+              "help": {
+                "text": "Déclarer la route côté serveur (ex. `router.post('/api/reserver/:id', ...)`) ou supprimer l'appel et le bouton qui le déclenche"
+              },
+              "properties": {
+                "tags": [
+                  "Qualité du code"
+                ],
+                "security-severity": "9.0"
+              }
+            },
+            {
+              "id": "secu.helmet_absent",
+              "name": "secu_helmet_absent",
+              "shortDescription": {
+                "text": "Application Express sans helmet : en-têtes de sécurité absents (CSP, X-Frame-Options, HSTS, nosniff) et X-Powered-By exposé"
+              },
+              "help": {
+                "text": "npm i helmet, puis `app.use(helmet())` juste après la création de l'application"
+              },
+              "properties": {
+                "tags": [
+                  "Sécurité",
+                  "OWASP A05",
+                  "CWE-693"
+                ],
+                "security-severity": "6.0"
+              }
+            },
+            {
+              "id": "secu.cookie_session",
+              "name": "secu_cookie_session",
+              "shortDescription": {
+                "text": "Cookie sans HttpOnly : un script injecté (XSS) peut lire et voler le cookie de session"
+              },
+              "help": {
+                "text": "Mettre `httpOnly: true` (valeur par défaut d'express-session : supprimer la ligne)"
+              },
+              "properties": {
+                "tags": [
+                  "Sécurité",
+                  "CWE-1004",
+                  "CWE-614",
+                  "OWASP A05"
+                ],
+                "security-severity": "6.0"
+              }
+            },
+            {
+              "id": "secu.static_racine",
+              "name": "secu_static_racine",
+              "shortDescription": {
+                "text": "express.static sert la racine du projet : .env, base SQLite, code serveur et package.json sont téléchargeables"
+              },
+              "help": {
+                "text": "Servir uniquement le dossier public : `app.use(express.static(path.join(__dirname, 'public')))`"
+              },
+              "properties": {
+                "tags": [
+                  "Sécurité",
+                  "CWE-538",
+                  "OWASP A05"
+                ],
+                "security-severity": "9.0"
+              }
+            },
+            {
+              "id": "secu.injection_sql",
+              "name": "secu_injection_sql",
+              "shortDescription": {
+                "text": "Requête SQL construite par concaténation de `ville` (donnée de la requête HTTP) : injection SQL possible"
+              },
+              "help": {
+                "text": "Utiliser une requête paramétrée : placeholder `?` dans le SQL et la valeur dans le tableau de paramètres (pour LIKE : `LIKE ?` avec `'%' + valeur + '%'` en paramètre)"
+              },
+              "properties": {
+                "tags": [
+                  "Sécurité",
+                  "CWE-89",
+                  "OWASP A03"
+                ],
+                "security-severity": "9.0"
+              }
+            },
+            {
+              "id": "secu.eval",
+              "name": "secu_eval",
+              "shortDescription": {
+                "text": "eval() exécute du code fourni par l'utilisateur : exécution de code arbitraire sur le serveur"
+              },
+              "help": {
+                "text": "Supprimer eval : remplacer par JSON.parse, une table de fonctions autorisées ou des filtres explicites (ex. comparer des champs connus)"
+              },
+              "properties": {
+                "tags": [
+                  "Sécurité",
+                  "CWE-95",
+                  "OWASP A03"
+                ],
+                "security-severity": "9.0"
+              }
+            },
+            {
+              "id": "secu.xss_ejs",
+              "name": "secu_xss_ejs",
+              "shortDescription": {
+                "text": "`<%- c.texte %>` affiche la valeur sans échappement HTML : XSS stockée/réfléchie si elle vient d'un utilisateur"
+              },
+              "help": {
+                "text": "Remplacer par `<%= c.texte %>` (échappé) ; si du HTML est voulu, le nettoyer avant avec DOMPurify/sanitize-html"
+              },
+              "properties": {
+                "tags": [
+                  "Sécurité",
+                  "CWE-79",
+                  "OWASP A03"
+                ],
+                "security-severity": "9.0"
+              }
+            },
+            {
+              "id": "secu.hash_faible",
+              "name": "secu_hash_faible",
+              "shortDescription": {
+                "text": "Mots de passe hachés en SHA1 sans sel : cassables en quelques secondes (tables arc-en-ciel, GPU)"
+              },
+              "help": {
+                "text": "Utiliser bcrypt (`await bcrypt.hash(mdp, 12)` / `bcrypt.compare`) ou argon2id ; migrer les hash existants à la prochaine connexion"
+              },
+              "properties": {
+                "tags": [
+                  "Sécurité",
+                  "CWE-916",
+                  "CWE-328",
+                  "OWASP A02"
+                ],
+                "security-severity": "9.0"
+              }
+            },
+            {
+              "id": "secu.alea_faible",
+              "name": "secu_alea_faible",
+              "shortDescription": {
+                "text": "Jeton de sécurité généré avec Math.random() : valeur prédictible, un attaquant peut deviner le jeton (réinitialisation de mot de passe…)"
+              },
+              "help": {
+                "text": "Utiliser `crypto.randomBytes(32).toString('hex')` ou `crypto.randomUUID()`, et stocker le jeton haché avec une expiration"
+              },
+              "properties": {
+                "tags": [
+                  "Sécurité",
+                  "CWE-338",
+                  "OWASP A02"
+                ],
+                "security-severity": "6.0"
+              }
+            },
+            {
+              "id": "secu.env_commite",
+              "name": "secu_env_commite",
+              "shortDescription": {
+                "text": "Fichier .env versionné : ses secrets (SESSION_SECRET, GEOCODAGE_CLE) sont lisibles par toute personne ayant accès au dépôt et à son historique"
+              },
+              "help": {
+                "text": "Retirer le fichier (git rm --cached), ajouter `.env` au .gitignore, fournir un .env.example sans valeurs et révoquer/régénérer chaque secret exposé"
+              },
+              "properties": {
+                "tags": [
+                  "Sécurité",
+                  "CWE-540",
+                  "OWASP A05"
+                ],
+                "security-severity": "9.0"
+              }
+            },
+            {
+              "id": "secu.secret_en_dur",
+              "name": "secu_secret_en_dur",
+              "shortDescription": {
+                "text": "Valeur de repli en dur pour SESSION_SECRET : si la variable manque, le secret publié dans le code est utilisé (jetons/sessions forgeables, accès aux services)"
+              },
+              "help": {
+                "text": "Lire la valeur depuis une variable d'environnement sans valeur par défaut (arrêter l'application si elle manque), puis révoquer et régénérer le secret exposé"
+              },
+              "properties": {
+                "tags": [
+                  "Sécurité",
+                  "CWE-798",
+                  "OWASP A07"
+                ],
+                "security-severity": "9.0"
+              }
             }
           ]
         }
       },
       "automationDetails": {
-        "id": "20261204-131123-audit-finale-union"
+        "id": "20261204-144747-audit-finale-union"
       },
       "results": [
         {
-          "ruleId": "a11y.img_alt",
+          "ruleId": "a11y.contrast",
           "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "Contraste 2.38:1 pour « .details » (#a8a8a8 sur #ffffff, fond de la page supposé) : minimum 4.5:1 Correction : Assombrir le texte ou éclaircir le fond pour atteindre 4.5:1 (vérifier avec un outil de contraste)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "public/css/style.css",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 45,
+                  "snippet": {
+                    "text": "color: #a8a8a8;"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "a11y.contrast:public/css/style.css:color: #a8a8a8;"
+          },
+          "properties": {
+            "axis": "a11y",
+            "severity": "majeure",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "M",
+            "refs": [
+              "RGAA 3.2",
+              "WCAG 1.4.3"
+            ]
+          }
+        },
+        {
+          "ruleId": "a11y.contrast",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "Contraste 2.10:1 pour « .bouton » (#ffffff sur #8bc34a) : minimum 4.5:1 Correction : Assombrir le texte ou éclaircir le fond pour atteindre 4.5:1 (vérifier avec un outil de contraste)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "public/css/style.css",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 69,
+                  "snippet": {
+                    "text": "color: #fff;"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "a11y.contrast:public/css/style.css:color: #fff;"
+          },
+          "properties": {
+            "axis": "a11y",
+            "severity": "majeure",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "M",
+            "refs": [
+              "RGAA 3.2",
+              "WCAG 1.4.3"
+            ]
+          }
+        },
+        {
+          "ruleId": "a11y.lang",
+          "ruleIndex": 1,
+          "level": "warning",
+          "message": {
+            "text": "Langue de la page non déclarée : les lecteurs d'écran prononcent le texte avec la mauvaise voix Correction : Ajouter `<html lang=\"fr\">`"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "views/partials/entete.ejs",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 2,
+                  "snippet": {
+                    "text": "<html>"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "a11y.lang:views/partials/entete.ejs:<html>"
+          },
+          "properties": {
+            "axis": "a11y",
+            "severity": "majeure",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "S",
+            "refs": [
+              "RGAA 8.3",
+              "WCAG 3.1.1"
+            ]
+          }
+        },
+        {
+          "ruleId": "a11y.focus_outline",
+          "ruleIndex": 2,
+          "level": "warning",
+          "message": {
+            "text": "« button:focus, .bouton:focus, a:focus » supprime le contour de focus sans le remplacer : on ne voit plus où est le clavier Correction : Supprimer outline:none, ou le remplacer par :focus-visible { outline: 2px solid … }"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "public/css/style.css",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 76,
+                  "snippet": {
+                    "text": "outline: 0;"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "a11y.focus_outline:public/css/style.css:outline: 0;"
+          },
+          "properties": {
+            "axis": "a11y",
+            "severity": "majeure",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "S",
+            "refs": [
+              "RGAA 10.7",
+              "WCAG 2.4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "a11y.form_label",
+          "ruleIndex": 3,
+          "level": "warning",
+          "message": {
+            "text": "Champ « ville » sans étiquette : le placeholder « Ville de départ » disparaît à la saisie et ne remplace pas un label Correction : Ajouter un id au champ et un `<label for=\"cet-id\">`…`</label>` visible"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "views/index.ejs",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 9,
+                  "snippet": {
+                    "text": "<input type=\"text\" name=\"ville\" value=\"<%= ville %>\" placeholder=\"Ville de départ\">"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "a11y.form_label:views/index.ejs:<input type=\"text\" name=\"ville\" value=\"<%= ville %>\" placeholder=\"Ville de départ\">"
+          },
+          "properties": {
+            "axis": "a11y",
+            "severity": "majeure",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "S",
+            "refs": [
+              "RGAA 11.1",
+              "WCAG 1.3.1",
+              "WCAG 4.1.2"
+            ]
+          }
+        },
+        {
+          "ruleId": "a11y.form_label",
+          "ruleIndex": 3,
+          "level": "warning",
+          "message": {
+            "text": "Champ « filtre » sans étiquette : un lecteur d'écran l'annonce sans dire quoi saisir Correction : Ajouter un id au champ et un `<label for=\"cet-id\">`…`</label>` visible"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "views/index.ejs",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 10,
+                  "snippet": {
+                    "text": "<select name=\"filtre\">"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "a11y.form_label:views/index.ejs:<select name=\"filtre\">"
+          },
+          "properties": {
+            "axis": "a11y",
+            "severity": "majeure",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "S",
+            "refs": [
+              "RGAA 11.1",
+              "WCAG 1.3.1",
+              "WCAG 4.1.2"
+            ]
+          }
+        },
+        {
+          "ruleId": "a11y.headings",
+          "ruleIndex": 4,
+          "level": "note",
+          "message": {
+            "text": "Titre `<h3>` « `<%= t.depart %>` → `<%= t.arrivee %>` » après un `<h1>` : le niveau h2 est sauté, la navigation par titres devient incohérente Correction : Remplacer par `<h2>` (et ajuster le style en CSS si besoin)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "views/index.ejs",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 27,
+                  "snippet": {
+                    "text": "<h3><%= t.depart %> → <%= t.arrivee %></h3>"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "a11y.headings:views/index.ejs:<h3><%= t.depart %> → <%= t.arrivee %></h3>"
+          },
+          "properties": {
+            "axis": "a11y",
+            "severity": "mineure",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "M",
+            "refs": [
+              "RGAA 9.1",
+              "WCAG 1.3.1"
+            ]
+          }
+        },
+        {
+          "ruleId": "a11y.img_alt",
+          "ruleIndex": 5,
           "level": "warning",
           "message": {
             "text": "Image sans attribut alt : aucune alternative textuelle pour les lecteurs d'écran Correction : Ajouter alt=\"description utile\", ou alt=\"\" si l'image est purement décorative"
@@ -71,11 +953,11 @@
           }
         },
         {
-          "ruleId": "a11y.img_alt",
-          "ruleIndex": 0,
+          "ruleId": "a11y.iframe_title",
+          "ruleIndex": 6,
           "level": "warning",
           "message": {
-            "text": "Image sans attribut alt : aucune alternative textuelle pour les lecteurs d'écran Correction : Ajouter alt=\"description utile\", ou alt=\"\" si l'image est purement décorative"
+            "text": "`<iframe>` sans title : le cadre est annoncé sans dire ce qu'il contient Correction : Ajouter title=\"…\" décrivant le contenu du cadre"
           },
           "locations": [
             {
@@ -85,16 +967,16 @@
                   "uriBaseId": "SRCROOT"
                 },
                 "region": {
-                  "startLine": 4,
+                  "startLine": 16,
                   "snippet": {
-                    "text": "<img src=\"/public/img/avatars/<%= trajet.avatar %>\" alt=\"\" class=\"avatar-grand\">"
+                    "text": "<iframe src=\"https://www.openstreetmap.org/export/embed.html?bbox=-1.66,48.10,-1.62,48.13\" width=\"100%\" height=\"300\"></iframe>"
                   }
                 }
               }
             }
           ],
           "partialFingerprints": {
-            "auditFinding/v1": "a11y.img_alt:views/trajet.ejs:<img src=\"/public/img/avatars/<%= trajet.avatar %>\" alt=\"\" class=\"avatar-grand\">"
+            "auditFinding/v1": "a11y.iframe_title:views/trajet.ejs:<iframe src=\"https://www.openstreetmap.org/export/embed.html?bbox=-1.66,48.10,-1.62,48.13\" width=\"100%\" height=\"300\"></iframe>"
           },
           "properties": {
             "axis": "a11y",
@@ -103,8 +985,1580 @@
             "source": "static",
             "effort": "S",
             "refs": [
-              "RGAA 1.1",
-              "WCAG 1.1.1"
+              "RGAA 2.1",
+              "WCAG 4.1.2"
+            ]
+          }
+        },
+        {
+          "ruleId": "a11y.empty_name",
+          "ruleIndex": 7,
+          "level": "warning",
+          "message": {
+            "text": "Lien sans nom accessible (icône seule) : un lecteur d'écran annonce juste « lien » Correction : Ajouter un texte visible ou aria-label=\"…\" sur le `<a>`, et aria-hidden=\"true\" sur l'icône"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "views/partials/entete.ejs",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 16,
+                  "snippet": {
+                    "text": "<a href=\"/\"><i class=\"fa-solid fa-car\"></i></a>"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "a11y.empty_name:views/partials/entete.ejs:<a href=\"/\"><i class=\"fa-solid fa-car\"></i></a>"
+          },
+          "properties": {
+            "axis": "a11y",
+            "severity": "majeure",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "S",
+            "refs": [
+              "RGAA 6.2",
+              "RGAA 11.9",
+              "WCAG 2.4.4",
+              "WCAG 4.1.2"
+            ]
+          }
+        },
+        {
+          "ruleId": "a11y.empty_name",
+          "ruleIndex": 7,
+          "level": "warning",
+          "message": {
+            "text": "Lien sans nom accessible (icône seule) : un lecteur d'écran annonce juste « lien » Correction : Ajouter un texte visible ou aria-label=\"…\" sur le `<a>`, et aria-hidden=\"true\" sur l'icône"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "views/partials/entete.ejs",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 17,
+                  "snippet": {
+                    "text": "<a href=\"/compte\"><i class=\"fa-solid fa-user\"></i></a>"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "a11y.empty_name:views/partials/entete.ejs:<a href=\"/compte\"><i class=\"fa-solid fa-user\"></i></a>"
+          },
+          "properties": {
+            "axis": "a11y",
+            "severity": "majeure",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "S",
+            "refs": [
+              "RGAA 6.2",
+              "RGAA 11.9",
+              "WCAG 2.4.4",
+              "WCAG 4.1.2"
+            ]
+          }
+        },
+        {
+          "ruleId": "a11y.generic_link",
+          "ruleIndex": 8,
+          "level": "note",
+          "message": {
+            "text": "Lien « Voir » : hors contexte (liste des liens), on ne sait pas où il mène Correction : Rédiger un intitulé explicite, ex. « Lire l'article sur … »"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "views/index.ejs",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 29,
+                  "snippet": {
+                    "text": "<a href=\"/trajet/<%= t.id %>\">Voir</a>"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "a11y.generic_link:views/index.ejs:<a href=\"/trajet/<%= t.id %>\">Voir</a>"
+          },
+          "properties": {
+            "axis": "a11y",
+            "severity": "mineure",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "S",
+            "refs": [
+              "RGAA 6.1",
+              "WCAG 2.4.4"
+            ]
+          }
+        },
+        {
+          "ruleId": "green.heavy_deps",
+          "ruleIndex": 9,
+          "level": "note",
+          "message": {
+            "text": "Moment.js (≈ 70 Ko, ≈ 290 Ko avec les locales) chargé pour 1 usage(s) trouvé(s) dans le code Correction : Retirer Moment.js et le remplacer par du JavaScript/CSS natif (Intl.DateTimeFormat pour les dates)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package.json",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 15,
+                  "snippet": {
+                    "text": "\"moment\": \"2.29.3\","
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "green.heavy_deps:package.json:\"moment\": \"2.29.3\","
+          },
+          "properties": {
+            "axis": "green",
+            "severity": "mineure",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "S",
+            "refs": [
+              "RGESN"
+            ]
+          }
+        },
+        {
+          "ruleId": "green.heavy_deps",
+          "ruleIndex": 9,
+          "level": "note",
+          "message": {
+            "text": "Font Awesome (≈ 100 Ko CSS + 300 Ko de polices) chargé pour 4 usage(s) trouvé(s) dans le code Correction : Retirer Font Awesome et le remplacer par du JavaScript/CSS natif (SVG inline pour les quelques icônes)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "views/partials/entete.ejs",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 8,
+                  "snippet": {
+                    "text": "<link rel=\"stylesheet\" href=\"https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.css\">"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "green.heavy_deps:views/partials/entete.ejs:<link rel=\"stylesheet\" href=\"https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.css\">"
+          },
+          "properties": {
+            "axis": "green",
+            "severity": "mineure",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "S",
+            "refs": [
+              "RGESN"
+            ]
+          }
+        },
+        {
+          "ruleId": "green.image_weight",
+          "ruleIndex": 10,
+          "level": "warning",
+          "message": {
+            "text": "Image de 3 329 Ko (seuil 500 Ko) : chaque visite la retélécharge Correction : Redimensionner à la taille d'affichage, convertir en WebP/AVIF, compresser (viser < 200 Ko), servir un srcset"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "public/img/campus.png",
+                  "uriBaseId": "SRCROOT"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "green.image_weight:public/img/campus.png:public/img/campus.png"
+          },
+          "properties": {
+            "axis": "green",
+            "severity": "majeure",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "M",
+            "refs": [
+              "RGESN"
+            ]
+          }
+        },
+        {
+          "ruleId": "green.image_weight",
+          "ruleIndex": 10,
+          "level": "warning",
+          "message": {
+            "text": "Image de 1 079 Ko (seuil 500 Ko) : chaque visite la retélécharge Correction : Redimensionner à la taille d'affichage, convertir en WebP/AVIF, compresser (viser < 200 Ko), servir un srcset"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "public/img/avatars/membre-1.png",
+                  "uriBaseId": "SRCROOT"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "green.image_weight:public/img/avatars/membre-1.png:public/img/avatars/membre-1.png"
+          },
+          "properties": {
+            "axis": "green",
+            "severity": "majeure",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "M",
+            "refs": [
+              "RGESN"
+            ]
+          }
+        },
+        {
+          "ruleId": "green.image_weight",
+          "ruleIndex": 10,
+          "level": "warning",
+          "message": {
+            "text": "Image de 1 249 Ko (seuil 500 Ko) : chaque visite la retélécharge Correction : Redimensionner à la taille d'affichage, convertir en WebP/AVIF, compresser (viser < 200 Ko), servir un srcset"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "public/img/avatars/membre-2.png",
+                  "uriBaseId": "SRCROOT"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "green.image_weight:public/img/avatars/membre-2.png:public/img/avatars/membre-2.png"
+          },
+          "properties": {
+            "axis": "green",
+            "severity": "majeure",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "M",
+            "refs": [
+              "RGESN"
+            ]
+          }
+        },
+        {
+          "ruleId": "green.image_weight",
+          "ruleIndex": 10,
+          "level": "warning",
+          "message": {
+            "text": "Image de 840 Ko (seuil 500 Ko) : chaque visite la retélécharge Correction : Redimensionner à la taille d'affichage, convertir en WebP/AVIF, compresser (viser < 200 Ko), servir un srcset"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "public/img/avatars/membre-3.png",
+                  "uriBaseId": "SRCROOT"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "green.image_weight:public/img/avatars/membre-3.png:public/img/avatars/membre-3.png"
+          },
+          "properties": {
+            "axis": "green",
+            "severity": "majeure",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "M",
+            "refs": [
+              "RGESN"
+            ]
+          }
+        },
+        {
+          "ruleId": "green.lazy_loading",
+          "ruleIndex": 11,
+          "level": "note",
+          "message": {
+            "text": "Image téléchargée dès l'ouverture de la page, même hors écran Correction : Ajouter loading=\"lazy\" (et width/height pour éviter les sauts de mise en page)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "views/index.ejs",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 25,
+                  "snippet": {
+                    "text": "<img src=\"/public/img/avatars/<%= t.avatar %>\" class=\"avatar\">"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "green.lazy_loading:views/index.ejs:<img src=\"/public/img/avatars/<%= t.avatar %>\" class=\"avatar\">"
+          },
+          "properties": {
+            "axis": "green",
+            "severity": "mineure",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "S",
+            "refs": [
+              "RGESN"
+            ]
+          }
+        },
+        {
+          "ruleId": "green.lazy_loading",
+          "ruleIndex": 11,
+          "level": "note",
+          "message": {
+            "text": "Iframe téléchargée dès l'ouverture de la page, même hors écran Correction : Ajouter loading=\"lazy\" (et width/height pour éviter les sauts de mise en page)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "views/trajet.ejs",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 16,
+                  "snippet": {
+                    "text": "<iframe src=\"https://www.openstreetmap.org/export/embed.html?bbox=-1.66,48.10,-1.62,48.13\" width=\"100%\" height=\"300\"></iframe>"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "green.lazy_loading:views/trajet.ejs:<iframe src=\"https://www.openstreetmap.org/export/embed.html?bbox=-1.66,48.10,-1.62,48.13\" width=\"100%\" height=\"300\"></iframe>"
+          },
+          "properties": {
+            "axis": "green",
+            "severity": "mineure",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "S",
+            "refs": [
+              "RGESN"
+            ]
+          }
+        },
+        {
+          "ruleId": "green.minification",
+          "ruleIndex": 12,
+          "level": "note",
+          "message": {
+            "text": "Version non minifiée de « leaflet.css » chargée depuis un CDN (2 à 3 fois plus lourde) Correction : Utiliser leaflet.min.css (ou retirer la dépendance)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "views/partials/entete.ejs",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 7,
+                  "snippet": {
+                    "text": "<link rel=\"stylesheet\" href=\"https://unpkg.com/leaflet@1.9.4/dist/leaflet.css\">"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "green.minification:views/partials/entete.ejs:<link rel=\"stylesheet\" href=\"https://unpkg.com/leaflet@1.9.4/dist/leaflet.css\">"
+          },
+          "properties": {
+            "axis": "green",
+            "severity": "mineure",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "M",
+            "refs": [
+              "RGESN"
+            ]
+          }
+        },
+        {
+          "ruleId": "green.minification",
+          "ruleIndex": 12,
+          "level": "note",
+          "message": {
+            "text": "Version non minifiée de « all.css » chargée depuis un CDN (2 à 3 fois plus lourde) Correction : Utiliser all.min.css (ou retirer la dépendance)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "views/partials/entete.ejs",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 8,
+                  "snippet": {
+                    "text": "<link rel=\"stylesheet\" href=\"https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.css\">"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "green.minification:views/partials/entete.ejs:<link rel=\"stylesheet\" href=\"https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.css\">"
+          },
+          "properties": {
+            "axis": "green",
+            "severity": "mineure",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "M",
+            "refs": [
+              "RGESN"
+            ]
+          }
+        },
+        {
+          "ruleId": "green.requetes",
+          "ruleIndex": 13,
+          "level": "warning",
+          "message": {
+            "text": "Un appel HTTP de géocodage est lancé et attendu pour chaque trajet de la boucle (N+1 séquentiel), et la même adresse de départ est redemandée à chaque fois Correction : Dédupliquer les adresses avec `new Set(liste.map(t => t.depart))`, les géocoder une seule fois via Promise.all (ou un service batch), mettre les résultats en cache dans une Map ou stocker latitude/longitude dans la table trajets"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "routes/trajets.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 26,
+                  "snippet": {
+                    "text": "trajet.position = await coordonnees(trajet.depart);"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "green.requetes:routes/trajets.js:trajet.position = await coordonnees(trajet.depart);"
+          },
+          "properties": {
+            "axis": "green",
+            "severity": "majeure",
+            "confidence": 1.0,
+            "source": "claude",
+            "effort": "S",
+            "refs": [
+              "RGESN"
+            ]
+          }
+        },
+        {
+          "ruleId": "green.requetes",
+          "ruleIndex": 13,
+          "level": "note",
+          "message": {
+            "text": "La requête renvoie toutes les colonnes des trajets (t.*) et tous les trajets correspondants, sans LIMIT ni pagination ; chaque ligne déclenche en plus un appel de géocodage Correction : Ne sélectionner que les colonnes affichées et ajouter `LIMIT ? OFFSET ?` à la suite de `ORDER BY t.date`, avec la page lue dans req.query"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "routes/trajets.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 17,
+                  "snippet": {
+                    "text": "const sql = \"SELECT t.*, m.prenom, m.telephone, m.email, m.avatar FROM trajets t JOIN membres m ON m.id = t.conducteur_id \" +"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "green.requetes:routes/trajets.js:const sql = \"SELECT t.*, m.prenom, m.telephone, m.email, m.avatar FROM trajets t JOIN membres m ON m.id = t.conducteur_id \" +"
+          },
+          "properties": {
+            "axis": "green",
+            "severity": "mineure",
+            "confidence": 1.0,
+            "source": "claude",
+            "effort": "S",
+            "refs": [
+              "RGESN"
+            ]
+          }
+        },
+        {
+          "ruleId": "green.requetes",
+          "ruleIndex": 13,
+          "level": "warning",
+          "message": {
+            "text": "Le filtrage se fait en JavaScript après avoir chargé toutes les lignes depuis la base, au lieu de réduire le résultat en SQL Correction : Traduire les critères de filtre autorisés en clauses WHERE paramétrées dans la requête SQL pour ne charger que les lignes utiles"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "routes/trajets.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 23,
+                  "snippet": {
+                    "text": "liste = lignes.filter(function (trajet) { return eval(req.query.filtre); });"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "green.requetes:routes/trajets.js:liste = lignes.filter(function (trajet) { return eval(req.query.filtre); });"
+          },
+          "properties": {
+            "axis": "green",
+            "severity": "majeure",
+            "confidence": 1.0,
+            "source": "claude",
+            "effort": "S",
+            "refs": [
+              "RGESN"
+            ]
+          }
+        },
+        {
+          "ruleId": "green.requetes",
+          "ruleIndex": 13,
+          "level": "note",
+          "message": {
+            "text": "`SELECT *` renvoie tous les commentaires du trajet avec toutes leurs colonnes, sans LIMIT ni pagination Correction : Écrire `SELECT auteur, texte, date FROM commentaires WHERE trajet_id = ? ORDER BY date DESC LIMIT ? OFFSET ?` avec une pagination"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "routes/trajets.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 38,
+                  "snippet": {
+                    "text": "db.all(\"SELECT * FROM commentaires WHERE trajet_id = ?\", [trajet.id], function (err2, commentaires) {"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "green.requetes:routes/trajets.js:db.all(\"SELECT * FROM commentaires WHERE trajet_id = ?\", [trajet.id], function (err2, commentaires) {"
+          },
+          "properties": {
+            "axis": "green",
+            "severity": "mineure",
+            "confidence": 0.95,
+            "source": "claude",
+            "effort": "S",
+            "refs": [
+              "RGESN"
+            ]
+          }
+        },
+        {
+          "ruleId": "green.blocking_scripts",
+          "ruleIndex": 14,
+          "level": "note",
+          "message": {
+            "text": "Script tiers « leaflet.js » bloquant dans le `<head>` : l'affichage attend son téléchargement Correction : Ajouter defer (ou le charger en fin de `<body>`), et l'héberger soi-même s'il est tiers"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "views/partials/entete.ejs",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 10,
+                  "snippet": {
+                    "text": "<script src=\"https://unpkg.com/leaflet@1.9.4/dist/leaflet.js\"></script>"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "green.blocking_scripts:views/partials/entete.ejs:<script src=\"https://unpkg.com/leaflet@1.9.4/dist/leaflet.js\"></script>"
+          },
+          "properties": {
+            "axis": "green",
+            "severity": "mineure",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "S",
+            "refs": [
+              "RGESN"
+            ]
+          }
+        },
+        {
+          "ruleId": "quality.var",
+          "ruleIndex": 15,
+          "level": "note",
+          "message": {
+            "text": "3 déclaration(s) `var` dans ce fichier : portée de fonction et remontée (hoisting) source de bugs, variables globales implicites Correction : Remplacer `var` par `const` (ou `let` si la variable est réaffectée) dans tout le fichier"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "public/js/carte.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 2,
+                  "snippet": {
+                    "text": "var carte = L.map(\"carte-fond\").setView([48.1173, -1.6383], 15);"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "quality.var:public/js/carte.js:var carte = L.map(\"carte-fond\").setView([48.1173, -1.6383], 15);"
+          },
+          "properties": {
+            "axis": "qualite",
+            "severity": "mineure",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "S",
+            "refs": []
+          }
+        },
+        {
+          "ruleId": "quality.await_boucle",
+          "ruleIndex": 16,
+          "level": "warning",
+          "message": {
+            "text": "`await` dans une boucle : les appels (réseau, base) partent un par un, le temps de réponse croît avec le nombre d'éléments (N+1) Correction : Lancer les appels en parallèle : `await Promise.all(liste.map(async (x) => { ... }))`, ou mettre le résultat en cache / le stocker en base"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "routes/trajets.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 26,
+                  "snippet": {
+                    "text": "trajet.position = await coordonnees(trajet.depart);"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "quality.await_boucle:routes/trajets.js:trajet.position = await coordonnees(trajet.depart);"
+          },
+          "properties": {
+            "axis": "qualite",
+            "severity": "majeure",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "S",
+            "refs": []
+          }
+        },
+        {
+          "ruleId": "quality.erreur_ignoree",
+          "ruleIndex": 17,
+          "level": "warning",
+          "message": {
+            "text": "Requête SQL lancée sans callback : en cas d'échec l'erreur est perdue et la route répond comme si l'opération avait réussi Correction : Passer un callback `function (err) { if (err) return next(err); res.send(...); }` et ne répondre qu'une fois l'écriture terminée"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "routes/compte.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 23,
+                  "snippet": {
+                    "text": "db.run(\"UPDATE membres SET jeton_reinit = ? WHERE email = ?\", [jeton, req.body.email]);"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "quality.erreur_ignoree:routes/compte.js:db.run(\"UPDATE membres SET jeton_reinit = ? WHERE email = ?\", [jeton, req.body.email]);"
+          },
+          "properties": {
+            "axis": "qualite",
+            "severity": "majeure",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "S",
+            "refs": [
+              "CWE-252",
+              "CWE-391"
+            ]
+          }
+        },
+        {
+          "ruleId": "quality.erreur_ignoree",
+          "ruleIndex": 17,
+          "level": "warning",
+          "message": {
+            "text": "Le paramètre d'erreur `err2` du callback n'est jamais testé : un échec (base, réseau, fichier) passe inaperçu et le code continue avec des données absentes Correction : Commencer le callback par `if (err2) return next(err2);` (ou journaliser et répondre 500)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "routes/trajets.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 38,
+                  "snippet": {
+                    "text": "db.all(\"SELECT * FROM commentaires WHERE trajet_id = ?\", [trajet.id], function (err2, commentaires) {"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "quality.erreur_ignoree:routes/trajets.js:db.all(\"SELECT * FROM commentaires WHERE trajet_id = ?\", [trajet.id], function (err2, commentaires) {"
+          },
+          "properties": {
+            "axis": "qualite",
+            "severity": "majeure",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "S",
+            "refs": [
+              "CWE-252",
+              "CWE-391"
+            ]
+          }
+        },
+        {
+          "ruleId": "quality.erreur_ignoree",
+          "ruleIndex": 17,
+          "level": "warning",
+          "message": {
+            "text": "Le paramètre d'erreur `err` du callback n'est jamais testé : un échec (base, réseau, fichier) passe inaperçu et le code continue avec des données absentes Correction : Commencer le callback par `if (err) return next(err);` (ou journaliser et répondre 500)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "routes/trajets.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 52,
+                  "snippet": {
+                    "text": "db.get(\"SELECT places FROM trajets WHERE id = ?\", [req.params.id], function (err, ligne) {"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "quality.erreur_ignoree:routes/trajets.js:db.get(\"SELECT places FROM trajets WHERE id = ?\", [req.params.id], function (err, ligne) {"
+          },
+          "properties": {
+            "axis": "qualite",
+            "severity": "majeure",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "S",
+            "refs": [
+              "CWE-252",
+              "CWE-391"
+            ]
+          }
+        },
+        {
+          "ruleId": "quality.erreur_ignoree",
+          "ruleIndex": 17,
+          "level": "warning",
+          "message": {
+            "text": "Callback de requête SQL sans paramètre d'erreur : un échec de l'écriture est ignoré et l'utilisateur reçoit une réponse de succès Correction : Déclarer `function (err) { if (err) return next(err); ... }` et passer `next` au gestionnaire de route"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "routes/trajets.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 46,
+                  "snippet": {
+                    "text": "[req.params.id, req.body.auteur, req.body.texte], function () {"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "quality.erreur_ignoree:routes/trajets.js:[req.params.id, req.body.auteur, req.body.texte], function () {"
+          },
+          "properties": {
+            "axis": "qualite",
+            "severity": "majeure",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "S",
+            "refs": [
+              "CWE-252",
+              "CWE-391"
+            ]
+          }
+        },
+        {
+          "ruleId": "quality.async_sans_try",
+          "ruleIndex": 18,
+          "level": "warning",
+          "message": {
+            "text": "Callback async avec `await` sans try/catch : Express 4 ne capture pas les promesses rejetées, la requête reste bloquée et Node arrête le processus sur rejet non géré Correction : Entourer le corps de `try { ... } catch (err) { next(err); }` (ou passer à Express 5)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "routes/trajets.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 19,
+                  "snippet": {
+                    "text": "db.all(sql, async function (err, lignes) {"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "quality.async_sans_try:routes/trajets.js:db.all(sql, async function (err, lignes) {"
+          },
+          "properties": {
+            "axis": "qualite",
+            "severity": "majeure",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "S",
+            "refs": [
+              "CWE-248",
+              "CWE-755"
+            ]
+          }
+        },
+        {
+          "ruleId": "quality.promesse_sans_catch",
+          "ruleIndex": 19,
+          "level": "note",
+          "message": {
+            "text": "Chaîne `.then()` sans `.catch()` : une erreur réseau ou un JSON invalide devient un rejet non géré et l'utilisateur ne reçoit aucun retour Correction : Ajouter `.catch(function (err) { /* message à l'utilisateur */ })` en fin de chaîne et vérifier `r.ok` avant `r.json()`"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "public/js/carte.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 8,
+                  "snippet": {
+                    "text": "fetch(\"/api/places/\" + zonePlaces.dataset.trajet)"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "quality.promesse_sans_catch:public/js/carte.js:fetch(\"/api/places/\" + zonePlaces.dataset.trajet)"
+          },
+          "properties": {
+            "axis": "qualite",
+            "severity": "mineure",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "S",
+            "refs": [
+              "CWE-755"
+            ]
+          }
+        },
+        {
+          "ruleId": "quality.promesse_sans_catch",
+          "ruleIndex": 19,
+          "level": "note",
+          "message": {
+            "text": "Chaîne `.then()` sans `.catch()` : une erreur réseau ou un JSON invalide devient un rejet non géré et l'utilisateur ne reçoit aucun retour Correction : Ajouter `.catch(function (err) { /* message à l'utilisateur */ })` en fin de chaîne et vérifier `r.ok` avant `r.json()`"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "public/js/carte.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 18,
+                  "snippet": {
+                    "text": "fetch(\"/api/reserver/\" + id, { method: \"POST\" }).then(function () { location.reload(); });"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "quality.promesse_sans_catch:public/js/carte.js:fetch(\"/api/reserver/\" + id, { method: \"POST\" }).then(function () { location.reload(); });"
+          },
+          "properties": {
+            "axis": "qualite",
+            "severity": "mineure",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "S",
+            "refs": [
+              "CWE-755"
+            ]
+          }
+        },
+        {
+          "ruleId": "quality.gestionnaire_erreurs_absent",
+          "ruleIndex": 20,
+          "level": "warning",
+          "message": {
+            "text": "Les routes appellent `next(err)` mais aucun middleware d'erreur n'est déclaré : Express renvoie sa page par défaut avec la pile d'appels (hors NODE_ENV=production) et rien n'est journalisé Correction : Ajouter après les routes `app.use(function (err, req, res, next) { console.error(err); res.status(500).render('erreur'); });`"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "server.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 8,
+                  "snippet": {
+                    "text": "const app = express();"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "quality.gestionnaire_erreurs_absent:server.js:const app = express();"
+          },
+          "properties": {
+            "axis": "qualite",
+            "severity": "majeure",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "S",
+            "refs": [
+              "CWE-209",
+              "CWE-755"
+            ]
+          }
+        },
+        {
+          "ruleId": "quality.tests_absents",
+          "ruleIndex": 21,
+          "level": "warning",
+          "message": {
+            "text": "Aucun test automatisé (ni fichier de test, ni script `npm test`) : chaque modification peut casser une fonctionnalité sans que personne ne le voie Correction : Ajouter des tests (ex. `tests/app.test.js` avec `node:test` et `supertest`) et le script `\"test\": \"node --test tests/\"`"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package.json",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 6,
+                  "snippet": {
+                    "text": "\"scripts\": {"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "quality.tests_absents:package.json:\"scripts\": {"
+          },
+          "properties": {
+            "axis": "qualite",
+            "severity": "majeure",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "L",
+            "refs": []
+          }
+        },
+        {
+          "ruleId": "quality.linter_absent",
+          "ruleIndex": 22,
+          "level": "note",
+          "message": {
+            "text": "Aucun linter ni formateur configuré : style incohérent et erreurs simples (variables inutilisées, `==`, promesses oubliées) non détectées Correction : `npm i -D eslint` puis `npx eslint --init`, et ajouter le script `\"lint\": \"eslint .\"`"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package.json",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 6,
+                  "snippet": {
+                    "text": "\"scripts\": {"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "quality.linter_absent:package.json:\"scripts\": {"
+          },
+          "properties": {
+            "axis": "qualite",
+            "severity": "mineure",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "S",
+            "refs": []
+          }
+        },
+        {
+          "ruleId": "quality.engines_absent",
+          "ruleIndex": 23,
+          "level": "note",
+          "message": {
+            "text": "Version de Node non déclarée : l'application peut être lancée sur une version incompatible ou plus maintenue Correction : Ajouter `\"engines\": { \"node\": \">=20\" }` (et un fichier `.nvmrc`)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package.json",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 2,
+                  "snippet": {
+                    "text": "\"name\": \"covoit-campus\","
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "quality.engines_absent:package.json:\"name\": \"covoit-campus\","
+          },
+          "properties": {
+            "axis": "qualite",
+            "severity": "mineure",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "S",
+            "refs": []
+          }
+        },
+        {
+          "ruleId": "quality.dependance_obsolete",
+          "ruleIndex": 24,
+          "level": "note",
+          "message": {
+            "text": "La bibliothèque `moment` est en mode maintenance depuis 2020 (lourde, objets mutables) : plus d'évolutions ni de correctifs à attendre Correction : Remplacer par `Intl.DateTimeFormat` natif, `date-fns` ou `dayjs`"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package.json",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 15,
+                  "snippet": {
+                    "text": "\"moment\": \"2.29.3\","
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "quality.dependance_obsolete:package.json:\"moment\": \"2.29.3\","
+          },
+          "properties": {
+            "axis": "qualite",
+            "severity": "mineure",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "M",
+            "refs": []
+          }
+        },
+        {
+          "ruleId": "quality.route_inexistante",
+          "ruleIndex": 25,
+          "level": "error",
+          "message": {
+            "text": "Le front appelle `POST /api/reserver/…` mais aucune route Express ne correspond : la fonctionnalité ne marche pas (404) et le code est mort Correction : Déclarer la route côté serveur (ex. `router.post('/api/reserver/:id', ...)`) ou supprimer l'appel et le bouton qui le déclenche"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "public/js/carte.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 18,
+                  "snippet": {
+                    "text": "fetch(\"/api/reserver/\" + id, { method: \"POST\" }).then(function () { location.reload(); });"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "quality.route_inexistante:public/js/carte.js:fetch(\"/api/reserver/\" + id, { method: \"POST\" }).then(function () { location.reload(); });"
+          },
+          "properties": {
+            "axis": "qualite",
+            "severity": "critique",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "S",
+            "refs": []
+          }
+        },
+        {
+          "ruleId": "secu.helmet_absent",
+          "ruleIndex": 26,
+          "level": "warning",
+          "message": {
+            "text": "Application Express sans helmet : en-têtes de sécurité absents (CSP, X-Frame-Options, HSTS, nosniff) et X-Powered-By exposé Correction : npm i helmet, puis `app.use(helmet())` juste après la création de l'application"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "server.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 8,
+                  "snippet": {
+                    "text": "const app = express();"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "secu.helmet_absent:server.js:const app = express();"
+          },
+          "properties": {
+            "axis": "securite",
+            "severity": "majeure",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "S",
+            "refs": [
+              "OWASP A05",
+              "CWE-693"
+            ]
+          }
+        },
+        {
+          "ruleId": "secu.cookie_session",
+          "ruleIndex": 27,
+          "level": "warning",
+          "message": {
+            "text": "Cookie sans HttpOnly : un script injecté (XSS) peut lire et voler le cookie de session Correction : Mettre `httpOnly: true` (valeur par défaut d'express-session : supprimer la ligne)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "server.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 17,
+                  "snippet": {
+                    "text": "cookie: { secure: false, httpOnly: false },"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "secu.cookie_session:server.js:cookie: { secure: false, httpOnly: false },"
+          },
+          "properties": {
+            "axis": "securite",
+            "severity": "majeure",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "S",
+            "refs": [
+              "CWE-1004",
+              "CWE-614",
+              "OWASP A05"
+            ]
+          }
+        },
+        {
+          "ruleId": "secu.static_racine",
+          "ruleIndex": 28,
+          "level": "error",
+          "message": {
+            "text": "express.static sert la racine du projet : .env, base SQLite, code serveur et package.json sont téléchargeables Correction : Servir uniquement le dossier public : `app.use(express.static(path.join(__dirname, 'public')))`"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "server.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 12,
+                  "snippet": {
+                    "text": "app.use(express.static(__dirname));"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "secu.static_racine:server.js:app.use(express.static(__dirname));"
+          },
+          "properties": {
+            "axis": "securite",
+            "severity": "critique",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "S",
+            "refs": [
+              "CWE-538",
+              "OWASP A05"
+            ]
+          }
+        },
+        {
+          "ruleId": "secu.injection_sql",
+          "ruleIndex": 29,
+          "level": "error",
+          "message": {
+            "text": "Requête SQL construite par concaténation de `ville` (donnée de la requête HTTP) : injection SQL possible Correction : Utiliser une requête paramétrée : placeholder `?` dans le SQL et la valeur dans le tableau de paramètres (pour LIKE : `LIKE ?` avec `'%' + valeur + '%'` en paramètre)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "routes/trajets.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 18,
+                  "snippet": {
+                    "text": "\"WHERE t.depart LIKE '%\" + ville + \"%' ORDER BY t.date\";"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "secu.injection_sql:routes/trajets.js:\"WHERE t.depart LIKE '%\" + ville + \"%' ORDER BY t.date\";"
+          },
+          "properties": {
+            "axis": "securite",
+            "severity": "critique",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "S",
+            "refs": [
+              "CWE-89",
+              "OWASP A03"
+            ]
+          }
+        },
+        {
+          "ruleId": "secu.eval",
+          "ruleIndex": 30,
+          "level": "error",
+          "message": {
+            "text": "eval() exécute du code fourni par l'utilisateur : exécution de code arbitraire sur le serveur Correction : Supprimer eval : remplacer par JSON.parse, une table de fonctions autorisées ou des filtres explicites (ex. comparer des champs connus)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "routes/trajets.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 23,
+                  "snippet": {
+                    "text": "liste = lignes.filter(function (trajet) { return eval(req.query.filtre); });"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "secu.eval:routes/trajets.js:liste = lignes.filter(function (trajet) { return eval(req.query.filtre); });"
+          },
+          "properties": {
+            "axis": "securite",
+            "severity": "critique",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "S",
+            "refs": [
+              "CWE-95",
+              "OWASP A03"
+            ]
+          }
+        },
+        {
+          "ruleId": "secu.xss_ejs",
+          "ruleIndex": 31,
+          "level": "error",
+          "message": {
+            "text": "`<%- c.texte %>` affiche la valeur sans échappement HTML : XSS stockée/réfléchie si elle vient d'un utilisateur Correction : Remplacer par `<%= c.texte %>` (échappé) ; si du HTML est voulu, le nettoyer avant avec DOMPurify/sanitize-html"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "views/trajet.ejs",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 22,
+                  "snippet": {
+                    "text": "<p><%- c.texte %></p>"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "secu.xss_ejs:views/trajet.ejs:<p><%- c.texte %></p>"
+          },
+          "properties": {
+            "axis": "securite",
+            "severity": "critique",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "S",
+            "refs": [
+              "CWE-79",
+              "OWASP A03"
+            ]
+          }
+        },
+        {
+          "ruleId": "secu.hash_faible",
+          "ruleIndex": 32,
+          "level": "error",
+          "message": {
+            "text": "Mots de passe hachés en SHA1 sans sel : cassables en quelques secondes (tables arc-en-ciel, GPU) Correction : Utiliser bcrypt (`await bcrypt.hash(mdp, 12)` / `bcrypt.compare`) ou argon2id ; migrer les hash existants à la prochaine connexion"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "routes/compte.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 8,
+                  "snippet": {
+                    "text": "return crypto.createHash(\"sha1\").update(mdp).digest(\"hex\");"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "secu.hash_faible:routes/compte.js:return crypto.createHash(\"sha1\").update(mdp).digest(\"hex\");"
+          },
+          "properties": {
+            "axis": "securite",
+            "severity": "critique",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "S",
+            "refs": [
+              "CWE-916",
+              "CWE-328",
+              "OWASP A02"
+            ]
+          }
+        },
+        {
+          "ruleId": "secu.alea_faible",
+          "ruleIndex": 33,
+          "level": "warning",
+          "message": {
+            "text": "Jeton de sécurité généré avec Math.random() : valeur prédictible, un attaquant peut deviner le jeton (réinitialisation de mot de passe…) Correction : Utiliser `crypto.randomBytes(32).toString('hex')` ou `crypto.randomUUID()`, et stocker le jeton haché avec une expiration"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "routes/compte.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 22,
+                  "snippet": {
+                    "text": "const jeton = Math.random().toString(36).slice(2, 10);"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "secu.alea_faible:routes/compte.js:const jeton = Math.random().toString(36).slice(2, 10);"
+          },
+          "properties": {
+            "axis": "securite",
+            "severity": "majeure",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "S",
+            "refs": [
+              "CWE-338",
+              "OWASP A02"
+            ]
+          }
+        },
+        {
+          "ruleId": "secu.env_commite",
+          "ruleIndex": 34,
+          "level": "error",
+          "message": {
+            "text": "Fichier .env versionné : ses secrets (SESSION_SECRET, GEOCODAGE_CLE) sont lisibles par toute personne ayant accès au dépôt et à son historique Correction : Retirer le fichier (git rm --cached), ajouter `.env` au .gitignore, fournir un .env.example sans valeurs et révoquer/régénérer chaque secret exposé"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".env",
+                  "uriBaseId": "SRCROOT"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "secu.env_commite:.env:.env"
+          },
+          "properties": {
+            "axis": "securite",
+            "severity": "critique",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "M",
+            "refs": [
+              "CWE-540",
+              "OWASP A05"
+            ]
+          }
+        },
+        {
+          "ruleId": "secu.secret_en_dur",
+          "ruleIndex": 35,
+          "level": "error",
+          "message": {
+            "text": "Valeur de repli en dur pour SESSION_SECRET : si la variable manque, le secret publié dans le code est utilisé (jetons/sessions forgeables, accès aux services) Correction : Lire la valeur depuis une variable d'environnement sans valeur par défaut (arrêter l'application si elle manque), puis révoquer et régénérer le secret exposé"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "server.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 14,
+                  "snippet": {
+                    "text": "secret: process.env.SESSION_SECRET || \"covoit-beaulieu-2024\","
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "auditFinding/v1": "secu.secret_en_dur:server.js:secret: process.env.SESSION_SECRET || \"covoit-beaulieu-2024\","
+          },
+          "properties": {
+            "axis": "securite",
+            "severity": "critique",
+            "confidence": 1.0,
+            "source": "static",
+            "effort": "S",
+            "refs": [
+              "CWE-798",
+              "OWASP A07"
             ]
           }
         }

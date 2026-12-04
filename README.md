@@ -62,21 +62,21 @@ La matrice de confusion par axe apparie les constats aux défauts attendus par p
 <!-- METRICS:START — mis à jour par le chemin D après les runs finaux -->
 | Axe | Trouvés | Faux positifs | Manqués | Précision | Rappel |
 |---|:-:|:-:|:-:|:-:|:-:|
-| Accessibilité | 1 | 0 | 7 | 100% | 12% |
-| Sécurité | 0 | 0 | 3 | — | 0% |
-| Green IT | 0 | 0 | 5 | — | 0% |
-| Qualité du code | 0 | 0 | 1 | — | 0% |
+| Accessibilité | 7 | 0 | 1 | 100% | 88% |
+| Sécurité | 2 | 0 | 1 | 100% | 67% |
+| Green IT | 5 | 2 | 0 | 71% | 100% |
+| Qualité du code | 1 | 0 | 0 | 100% | 100% |
 | Vie privée / RGPD | 0 | 0 | 2 | — | 0% |
-| **Total** | **1** | **0** | **18** | **100%** | **5%** |
+| **Total** | **15** | **2** | **4** | **88%** | **79%** |
 
 #### Matrice de confusion
 
 | Axe attendu ↓ / axe trouvé → | Accessibilité | Sécurité | Green IT | Qualité du code | Vie privée / RGPD | ∅ |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|
-| Accessibilité | **1** | · | · | · | · | 7 |
-| Sécurité | · | · | · | · | · | 3 |
-| Green IT | · | · | · | · | · | 5 |
-| Qualité du code | · | · | · | · | · | 1 |
+| Accessibilité | **7** | · | · | · | · | 1 |
+| Sécurité | · | **2** | 1 | · | · | · |
+| Green IT | · | · | **5** | · | · | · |
+| Qualité du code | · | · | · | **1** | · | · |
 | Vie privée / RGPD | · | · | · | · | · | 2 |
 | ∅ | · | · | · | · | · | · |
 
@@ -84,13 +84,15 @@ La matrice de confusion par axe apparie les constats aux défauts attendus par p
 
 | Sévérité attendue ↓ / trouvée → | critique | majeure | mineure |
 |---|:-:|:-:|:-:|
-| critique | · | · | · |
-| majeure | · | **1** | · |
-| mineure | · | · | · |
+| critique | **2** | 1 | · |
+| majeure | · | **8** | 1 |
+| mineure | · | 1 | **3** |
 
 *Sur les défauts trouvés uniquement.*
 
-*Mesure intermédiaire (base commune seule, un check). Mise à jour après l'intégration des chemins A, B et C.*
+*Run `20261204-144622-audit-00-echauffement-76c2` (pipeline complet, chemins A, B, C et D), mode hybride.*
+
+Lecture : les 4 défauts manqués sont un contraste (`style.css:78`), le SRI du CDN jQuery et les deux défauts RGPD (Google Fonts et Google Maps chargés sans consentement) : aucun check RGPD n'existe encore. Les 2 « faux positifs » sont des constats Green IT réels sur `index.html:9` (jQuery non minifié, script bloquant) que la vérité terrain range dans un seul défaut ou en optionnel : la précision réelle est meilleure que 88 %.
 <!-- METRICS:END -->
 
 ## Organisation
