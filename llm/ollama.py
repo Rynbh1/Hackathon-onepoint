@@ -12,11 +12,17 @@ import sys
 import threading
 import time
 import urllib.request
+from pathlib import Path
 
 NUM_CTX = 16384  # défaut Ollama 4096 : un fichier de 400 lignes serait tronqué sans erreur
 TIMEOUT = 300    # secondes ; le premier appel charge le modèle (~8 s)
 SLOTS = threading.Semaphore(2)  # requêtes simultanées ; audit.py le règle selon ollama_parallel (config.yaml)
 DEFAULT_URL = "http://localhost:11434"
+# les installeurs Windows et macOS ne mettent pas toujours ollama dans le PATH
+EXE = shutil.which("ollama") or next((str(p) for p in (
+    Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "Ollama" / "ollama.exe",
+    Path("/Applications/Ollama.app/Contents/Resources/ollama"),
+) if p.is_absolute() and p.is_file()), None)
 
 
 def chat(prompt: str, model: str, schema: dict | None, url: str | None) -> tuple[dict, dict]:
@@ -54,8 +60,7 @@ def server(config: dict, needed: bool = True):
     """
     url = config.get("ollama_url") or DEFAULT_URL
     parallel = int(config.get("ollama_parallel", 1))
-    exe = shutil.which("ollama")
-    if not needed or parallel <= 1 or not exe:
+    if not needed or parallel <= 1 or not EXE:
         yield url
         return
     with socket.socket() as s:
@@ -63,7 +68,7 @@ def server(config: dict, needed: bool = True):
         port = s.getsockname()[1]
     own = f"http://127.0.0.1:{port}"
     env = {**os.environ, "OLLAMA_HOST": f"127.0.0.1:{port}", "OLLAMA_NUM_PARALLEL": str(parallel)}
-    proc = subprocess.Popen([exe, "serve"], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    proc = subprocess.Popen([EXE, "serve"], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                             start_new_session=os.name != "nt")
     try:
         if not _ready(own, proc):
