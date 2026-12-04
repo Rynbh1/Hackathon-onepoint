@@ -197,6 +197,10 @@ def _method(findings: list, meta: dict, c: dict) -> list[str]:
            + 
            f"{_n(c['checks'], 'check')} exécuté{'s' if c['checks'] > 1 else ''}" + (f" ({c['check_errors']} en erreur)" if c["check_errors"] else "")
            + (f", {c['seconds']} s" if c["seconds"] else "") + ".",
+           *([f"- Planificateur ({c['plan'].get('source')}) : {c['plan'].get('n_tasks') or 0} tâche(s) LLM "
+               f"sur {c['plan'].get('n_files') or 0} fichier(s)"
+               + (f", {c['cascade']} escalade(s) du modèle local vers Claude." if c["cascade"] else ".")]
+             if c["plan"].get("n_tasks") or c["cascade"] else []),
            "- Sources des constats retenus : " + (", ".join(
                f"{SOURCE.get(s, s)} {n}" for s, n in by_source.most_common()) or "aucun") + ".",
            f"- Vérification : chaque extrait cité est recherché à sa ligne (± 3) ; "

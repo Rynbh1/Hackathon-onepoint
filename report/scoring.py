@@ -68,6 +68,7 @@ def cost(run_id: str) -> dict:
     c = {"local": {"calls": 0, "tokens_in": 0, "tokens_out": 0, "ms": 0},
          "cloud": {"calls": 0, "tokens_in": 0, "tokens_out": 0, "ms": 0},
          "models": {},  # détail par modèle réellement appelé : {nom: {backend, calls, tokens, ms, usd, errors}}
+         "cascade": 0, "plan": {},
          "usd": 0.0, "seconds": 0, "checks": 0, "check_errors": 0, "verify": {},
          "axes_checked": set()}
     if not path.is_file():
@@ -85,6 +86,10 @@ def cost(run_id: str) -> dict:
             c["check_errors"] += e.get("status") == "error"
             prefix = (e.get("task_id") or "").split(".")[0]
             c["axes_checked"].add(FOLDER_AXIS.get(prefix, prefix))
+        if e.get("stage") == "cascade":  # escalade local -> Claude (chemin A)
+            c["cascade"] += 1
+        if e.get("stage") == "plan":
+            c["plan"] = {"source": e.get("source"), "n_tasks": e.get("n_tasks"), "n_files": e.get("n_files")}
         if e.get("stage") == "verify":
             c["verify"] = {k: e.get(k) for k in
                            ("in", "proof_rejected", "duplicates", "reviewed", "claude_rejected", "out")}
@@ -107,7 +112,7 @@ def cost(run_id: str) -> dict:
             m["usd"] += float(e.get("cost_usd") or 0)
             m["errors"] += e.get("status") == "error"
             task = (e.get("task_id") or "").split(":")[0]  # "verify:secu.xss" -> "verify"
-            m["tasks"].add("vérification" if task == "verify" else "checks")
+            m["tasks"].add({"verify": "vérification", "plan": "planification"}.get(task, "checks"))
         c["usd"] += float(e.get("cost_usd") or 0)
     try:
         t0 = datetime.fromisoformat(evts[0]["ts"])
