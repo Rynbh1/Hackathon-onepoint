@@ -22,6 +22,7 @@ import llm
 import report
 import verify
 from core import events, inventory, registry
+from llm import planner
 from core.contracts import AXES, Ctx
 
 ROOT = Path(__file__).resolve().parent
@@ -59,11 +60,15 @@ def main(argv: list[str] | None = None) -> Path:
               ask=llm.ask, emit=events.emit)
     ctx.ask = functools.partial(llm.ask, ctx=ctx)  # config, dépôt et run_id liés à chaque appel LLM
 
+    tasks = {}  # check à prompt -> tâches du planificateur
+
     def run_check(check) -> list:
         files = [f["path"] for f in inv["files"] if check.matches(f["path"])]
+        if not check.run:
+            files = [f for t in tasks[check.id] for f in t.files]  # ceux retenus par le planificateur
         t = time.monotonic()
         try:
-            out = check.run(files, ctx) if check.run else llm.run_llm_check(check, files, ctx)
+            out = check.run(files, ctx) if check.run else llm.run_tasks(check, tasks[check.id], ctx)
         except Exception as e:  # un check qui plante ne fait pas tomber le run
             print(f"[!] check {check.id} en erreur : {e!r}", file=sys.stderr)
             events.emit(run_id, "check", check.id, "error", error=repr(e))
@@ -73,11 +78,18 @@ def main(argv: list[str] | None = None) -> Path:
         return out
 
     checks = [c for c in registry.load_checks(config, axes) if mode != "static" or c.kind == "static"]
-    uses_local = mode in ("local", "hybride") and any(c.kind != "static" for c in checks)
-    with llm.ollama.server(config, uses_local) as url, ThreadPoolExecutor(CHECK_WORKERS) as pool:
-        config["ollama_url"] = url  # notre propre serveur si ollama_parallel > 1 (voir llm/ollama.py)
-        # map garde l'ordre : rapport identique d'un run à l'autre
-        findings = [f for out in pool.map(run_check, checks) for f in out]
+    static = [c for c in checks if c.kind == "static"]
+    llm_checks = [c for c in checks if c.kind != "static"]
+    # map garde l'ordre : rapport identique d'un run à l'autre
+    with ThreadPoolExecutor(CHECK_WORKERS) as pool:
+        # 1. statique : rapide, et ses constats servent d'indices au planificateur
+        findings = [f for out in pool.map(run_check, static) for f in out]
+        # 2. plan des checks à prompt (Claude sur métadonnées, sinon plan simple)
+        tasks.update(planner.plan([c for c in llm_checks if not c.run], findings, ctx))
+        # 3. LLM
+        with llm.ollama.server(config, mode in ("local", "hybride") and bool(llm_checks)) as url:
+            config["ollama_url"] = url  # notre propre serveur si ollama_parallel > 1 (voir llm/ollama.py)
+            findings += [f for out in pool.map(run_check, llm_checks) for f in out]
 
     findings = verify.verify(findings, ctx)
     n = Counter()
