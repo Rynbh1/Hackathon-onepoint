@@ -49,6 +49,8 @@ def main(argv: list[str] | None = None) -> Path:
     repo = args.repo.resolve()
     llm.ollama.SLOTS = threading.Semaphore(config.get("ollama_parallel", 2))
     mode = args.mode or config.get("mode", "hybride")
+    if mode == "static":  # aucun LLM, revue Claude du vérificateur (chemin D) comprise
+        config["verify"] = {**(config.get("verify") or {}), "claude_review": False}
     run_id = f"{datetime.now():%Y%m%d-%H%M%S}-{repo.name}-{uuid.uuid4().hex[:4]}"
     run_dir = events.RUNS_DIR / run_id
     run_dir.mkdir(parents=True, exist_ok=True)
