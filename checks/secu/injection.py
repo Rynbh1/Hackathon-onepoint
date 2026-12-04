@@ -152,10 +152,10 @@ def run_send(files, ctx):
 
 
 CHECKS = [
-    Check(id="secu.injection_sql", axis="securite", kind="static", applies_to=JS_FILES + ["*.py", "*.php"], run=run_sql, refs=["CWE-89"]),
-    Check(id="secu.eval", axis="securite", kind="static", applies_to=JS_FILES, run=run_eval, refs=["CWE-95"]),
-    Check(id="secu.injection_commande", axis="securite", kind="static", applies_to=JS_FILES, run=run_cmd, refs=["CWE-78"]),
-    Check(id="secu.xss_ejs", axis="securite", kind="static", applies_to=["*.ejs"], run=run_ejs, refs=["CWE-79"]),
-    Check(id="secu.xss_dom", axis="securite", kind="static", applies_to=JS_FILES + TEMPLATE_FILES, run=run_dom, refs=["CWE-79"]),
-    Check(id="secu.xss_reflechie", axis="securite", kind="static", applies_to=JS_FILES, run=run_send, refs=["CWE-79"]),
+    Check(id="secu.injection_sql", axis="securite", kind="static", applies_to=JS_FILES + ["*.py", "*.php"], params={"priorite": 1}, run=run_sql, refs=["CWE-89"]),
+    Check(id="secu.eval", axis="securite", kind="static", applies_to=JS_FILES, params={"priorite": 1}, run=run_eval, refs=["CWE-95"]),
+    Check(id="secu.injection_commande", axis="securite", kind="static", applies_to=JS_FILES, params={"priorite": 1}, run=run_cmd, refs=["CWE-78"]),
+    Check(id="secu.xss_ejs", axis="securite", kind="static", applies_to=["*.ejs"], params={"priorite": 1}, run=run_ejs, refs=["CWE-79"]),
+    Check(id="secu.xss_dom", axis="securite", kind="static", applies_to=JS_FILES + TEMPLATE_FILES, params={"priorite": 2}, run=run_dom, refs=["CWE-79"]),
+    Check(id="secu.xss_reflechie", axis="securite", kind="static", applies_to=JS_FILES, params={"priorite": 2}, run=run_send, refs=["CWE-79"]),
 ]

@@ -55,3 +55,26 @@ def tainted(expr: str, text: str) -> float | None:
     if "req." in rhs or "request." in rhs:
         return 0.95
     return 0.5
+
+
+PY_FILES = ["*.py"]
+PHP_FILES = ["*.php"]
+
+# Entrées utilisateur, tous langages : Express, Flask/Django, PHP, CLI
+USER_INPUT = re.compile(
+    r"\b(?:req|request)\.(?:query|params|body|cookies|headers|files?)\b"
+    r"|\brequest\.(?:args|form|values|json|data|GET|POST|FILES|COOKIES|get_json)\b"
+    r"|\$_(?:GET|POST|REQUEST|COOKIE|FILES|SERVER)\b|\bsys\.argv\b|\binput\s*\(")
+
+
+def user_input(expr: str, text: str) -> float | None:
+    """Comme tainted(), étendu aux entrées Python/PHP. 1.0 direct, 0.95 via variable, 0.5 inconnu."""
+    if USER_INPUT.search(expr):
+        return 1.0
+    name = re.match(r"\$?[A-Za-z_][\w$]*", expr.strip())
+    if name:
+        n = re.escape(name.group())
+        m = re.search(r"(?:^|[\s;(])" + n + r"\s*=(?!=)\s*([^;\n]+)", text, re.M)
+        if m and USER_INPUT.search(m.group(1)):
+            return 0.95
+    return tainted(expr, text)

@@ -88,8 +88,8 @@ def run_static(files, ctx):
 
 
 CHECKS = [
-    Check(id="secu.helmet_absent", axis="securite", kind="static", applies_to=JS_FILES, run=run_helmet, refs=["OWASP A05"]),
-    Check(id="secu.cors_permissif", axis="securite", kind="static", applies_to=JS_FILES, run=run_cors, refs=["CWE-942"]),
-    Check(id="secu.cookie_session", axis="securite", kind="static", applies_to=JS_FILES, run=run_cookies, refs=["CWE-1004"]),
-    Check(id="secu.static_racine", axis="securite", kind="static", applies_to=JS_FILES, run=run_static, refs=["CWE-538"]),
+    Check(id="secu.helmet_absent", axis="securite", kind="static", applies_to=JS_FILES, params={"priorite": 2}, run=run_helmet, refs=["OWASP A05"]),
+    Check(id="secu.cors_permissif", axis="securite", kind="static", applies_to=JS_FILES, params={"priorite": 2}, run=run_cors, refs=["CWE-942"]),
+    Check(id="secu.cookie_session", axis="securite", kind="static", applies_to=JS_FILES, params={"priorite": 2}, run=run_cookies, refs=["CWE-1004"]),
+    Check(id="secu.static_racine", axis="securite", kind="static", applies_to=JS_FILES, params={"priorite": 1}, run=run_static, refs=["CWE-538"]),
 ]
