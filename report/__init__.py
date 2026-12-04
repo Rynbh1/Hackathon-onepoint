@@ -1,6 +1,7 @@
 """Rapport Markdown — chemin D.
 
-Signature FIGÉE : render(findings, meta) -> str, meta = {"repo", "run_id", "mode"}.
+Signature FIGÉE : render(findings, meta) -> str, meta = {"repo", "run_id", "mode"}
+(+ "memory" optionnel : évolution depuis le dernier audit, calculée par memory.Memory.commit).
 
 Structure : résumé exécutif, tableau axe × sévérité avec score A–E, quick wins, une section par
 axe triée de critique à mineur, puis méthode et coût de l'audit (lus dans events.jsonl).
@@ -209,6 +210,10 @@ def _method(findings: list, meta: dict, c: dict) -> list[str]:
            f"dont {v.get('claude_rejected') or 0} écarté(s) comme faux positif(s)"
            + (f" ({rejected} rejetés au total)." if rejected else "."),
            ]
+    mem = meta.get("memory") or {}
+    if mem.get("answers_recalled") or mem.get("answers_stored"):
+        out.append(f"- Mémoire : {mem.get('answers_recalled', 0)} réponse(s) LLM reprise(s) d'un audit précédent "
+                   f"(fichiers inchangés, aucun appel), {mem.get('answers_stored', 0)} nouvelle(s) mémorisée(s).")
     if c["models"]:
         fmt = lambda n: f"{n:,}".replace(",", " ")  # noqa: E731
         out += ["", "| Modèle | Exécution | Rôle | Appels | Tokens entrée | Tokens sortie | Temps | Coût |",
@@ -225,6 +230,35 @@ def _method(findings: list, meta: dict, c: dict) -> list[str]:
     out += [f"- Score : {GRADE_TEXT}",
             "- Note globale : moyenne des notes des axes audités, arrondie vers la moins bonne.",
             "- Effort : S = moins d'une heure, M = une demi-journée, L = chantier de plusieurs jours."]
+    return out
+
+
+def _evolution(kept: list, diff: dict) -> list[str]:
+    """Ce qui a changé depuis le dernier audit du même dépôt (mémoire persistante, memory/)."""
+    if not diff or not diff.get("previous_run"):
+        return []
+    from memory import fingerprint  # import local : le rapport reste utilisable sans mémoire
+    new_fps = set(diff.get("new_fps") or [])
+    new = sorted((f for f in kept if fingerprint(f) in new_fps), key=_sort_key)
+    n_new, n_res, n_kept = diff.get("new", 0), diff.get("resolved", 0), diff.get("persistent", 0)
+    out = ["## Évolution depuis le dernier audit", "",
+           f"Comparé au run `{diff['previous_run']}` ({diff.get('previous_ts', '')[:16].replace('T', ' ')} UTC) : "
+           f"**{n_new} nouveau{'x' if n_new > 1 else ''}**, **{n_res} corrigé{'s' if n_res > 1 else ''}**, "
+           f"{n_kept} toujours présent{'s' if n_kept > 1 else ''}.", ""]
+    if new:
+        out += ["Nouveaux :", ""]
+        out += [f"- {ICON[f.severity]} {f.problem} — `{_loc(f)}`" for f in new[:MAX_QUICK_WINS]]
+        if len(new) > MAX_QUICK_WINS:
+            out.append(f"- … et {len(new) - MAX_QUICK_WINS} autres")
+        out.append("")
+    gone = diff.get("resolved_list") or []
+    if gone:
+        out += ["Corrigés (le check est repassé et ne les trouve plus) :", ""]
+        out += [f"- ~~{_clean(g['problem'])}~~ — `{g['file']}" + (f":{g['line']}" if g.get("line") else "") + "`"
+                for g in gone]
+        if n_res > len(gone):
+            out.append(f"- … et {n_res - len(gone)} autres")
+        out.append("")
     return out
 
 
@@ -261,6 +295,7 @@ def render(findings: list, meta: dict) -> str:
         f"**{summary[s]}**" for s in SEVERITIES) + f" | **{summary['total']}** |")
     out.append("")
     out += _quick_wins(kept)
+    out += _evolution(kept, meta.get("memory") or {})
     for axis in AXES:
         items = [f for f in kept if f.axis == axis]
         if items:

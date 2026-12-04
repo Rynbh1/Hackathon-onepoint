@@ -13,6 +13,10 @@ ollama_parallel: 2         # instances du 4B en parallèle. > 1 : audit.py lance
 limits:
   local_max_lines: 400     # au-delà, le fichier part chez Claude
   confidence_min: 0.7      # en dessous, escalade vers Claude
+memory:                    # mémoire persistante hiérarchique (memory/) : dépôt > dossiers > fichiers
+  enabled: true            # --no-memory pour un run sans mémoire, --forget pour repartir de zéro
+  dir: .memory             # gitignoré ; python -m memory <dépôt> pour la consulter
+  cache_llm: true          # relire les réponses LLM déjà obtenues sur un contenu inchangé
 exclude_dirs: []           # en plus de .git, node_modules, dist, build... (core/inventory.py)
 
 # Surcharges par check : enabled, params (fusionnés), model

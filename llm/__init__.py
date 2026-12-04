@@ -11,6 +11,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import memory
 from core.contracts import FINDINGS_SCHEMA, Finding, Task
 
 from . import claude, ollama
@@ -46,12 +47,22 @@ def ask(prompt: str, *, model: str, schema: dict | None = None, files: list[str]
     - ctx fournit la config, le dépôt et le run_id : chaque appel écrit tokens, temps et coût
       dans events.jsonl (stage "llm").
     - Sortie mal formée : un second essai. Backend injoignable ou timeout : échec immédiat.
+    - Mémoire (memory/) : même prompt, même modèle, mêmes fichiers inchangés -> la réponse déjà
+      obtenue est relue sans appel (stage "memory" dans events.jsonl). Les échecs ne sont jamais mémorisés.
     """
     config = ctx.config if ctx else {}
     repo = ctx.repo if ctx else None
     backend = "claude" if is_claude(model) else "ollama"
     if backend == "claude" and files and repo:
         prompt += f"\n\nFichiers concernés (racine {repo}) :\n" + "\n".join(f"- {f}" for f in files)
+
+    mem = memory.get(ctx.run_id) if ctx else None
+    key = mem.answer_key(backend, model, schema, prompt, files) if mem else ""
+    if key:
+        recalled = mem.recall_answer(key)
+        if recalled is not None:
+            ctx.emit(ctx.run_id, "memory", task_id, "hit", model=model, backend=backend, key=key[:12])
+            return recalled
 
     started = time.monotonic()
     usage, error, attempt = {}, None, 0
@@ -79,6 +90,8 @@ def ask(prompt: str, *, model: str, schema: dict | None = None, files: list[str]
                  **({"error": repr(error)[:300]} if error else {}))
     if error:
         raise LLMError(f"{backend}/{model} : {error!r}") from error
+    if key:
+        mem.store_answer(key, answer, model=model, backend=backend, task_id=task_id, files=list(files or []))
     return answer
 
 

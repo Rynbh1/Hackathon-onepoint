@@ -10,6 +10,7 @@ from __future__ import annotations
 import dataclasses
 from collections import Counter, defaultdict
 
+import memory
 from core.contracts import Task
 
 from . import PROMPTS_DIR, LLMError
@@ -36,8 +37,12 @@ Pour chaque check ci-dessous, choisis parmi ses candidats les fichiers qui méri
 ## Checks
 <CHECKS>
 
-## Fichiers candidats (chemin | lignes | Ko | constats statiques)
+## Fichiers candidats (chemin | lignes | Ko | constats statiques | mémoire des audits précédents)
 <FILES>
+
+La colonne mémoire dit si le fichier a changé depuis le dernier audit et ce qui y avait été retenu.
+Un fichier inchangé reste à auditer (sa réponse est déjà en mémoire, il ne coûte rien) ; elle sert à repérer
+les zones à risque et les fichiers nouveaux ou modifiés.
 
 Réponds avec le JSON demandé : {"tasks": [{"check_id": "...", "files": ["..."]}]}"""
 READ_NOTE = ("\n\nTu peux ouvrir les fichiers (Read, Grep, Glob ; racine du dépôt : <ROOT>) quand les métadonnées "
@@ -97,10 +102,12 @@ def _claude_plan(checks, candidates, sizes, hints, ctx) -> tuple[dict[str, list[
     static = defaultdict(Counter)
     for h in hints:
         static[h.file][h.check_id] += 1
+    mem = memory.get(ctx.run_id)
     rows = []
     for path in sorted({p for files in candidates.values() for p in files}):
         hint = ", ".join(f"{k}×{n}" for k, n in static[path].items()) or "-"
-        rows.append(f"- {path} | {meta[path]['lines']} | {meta[path]['size'] // 1024} | {hint}")
+        note = mem.note(path) if mem else "-"
+        rows.append(f"- {path} | {meta[path]['lines']} | {meta[path]['size'] // 1024} | {hint} | {note}")
     blocks = [f"### {c.id} ({c.kind})\nQuestion : {_question(c)}\nCandidats : {', '.join(candidates[c.id])}"
               for c in checks if candidates[c.id]]
     prompt = (PROMPT.replace("<MAX_FILES>", str(GROUP_MAX_FILES))
