@@ -59,7 +59,7 @@
       <h2 id="h-launch">Lancer un audit</h2>
       <p><label for="repo">Dépôt</label><br><select id="repo"></select></p>
       <p><label for="mode">Mode</label><br>
-        <select id="mode"><option value="">config.yaml</option><option>local</option><option>cloud</option><option>hybride</option></select></p>
+        <select id="mode"><option value="">config.yaml</option><option>hybride</option><option>local</option><option>cloud</option><option>static</option></select></p>
       <button class="primary" id="go">Lancer</button>
       <div id="jobs"></div>
     </section>
@@ -71,7 +71,7 @@
     </section>
     <section aria-labelledby="h-checks">
       <h2 id="h-checks">Checks</h2>
-      <p class="muted">Pris en compte par les audits lancés d'ici (runs/_dashboard/config.yaml).</p>
+      <p class="muted">Pris en compte par les audits lancés d'ici (fusionnés avec config.yaml).</p>
       <div id="checks"></div>
     </section>
   </div>

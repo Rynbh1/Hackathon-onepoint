@@ -4,8 +4,8 @@
 
 - Runs : liste, détail (constats, rejets, événements), coût local / cloud, diff entre deux runs.
 - « Faux positif » : marqué dans runs/<id>/feedback.json, écarté par `python -m verify.union`.
-- Checks : activer / désactiver. Les choix vont dans runs/_dashboard/config.yaml (config.yaml
-  n'est jamais modifié) et servent aux audits lancés depuis le dashboard.
+- Checks : activer / désactiver. Les choix vont dans runs/_dashboard/checks.json (config.yaml
+  n'est jamais modifié) et sont fusionnés avec config.yaml à chaque audit lancé depuis le dashboard.
 - Lancer un audit : sous-processus `python audit.py <dépôt> --config runs/_dashboard/config.yaml`.
   Seuls les dossiers voisins du nôtre (../audit-*) sont proposés ; rien n'est exécuté dans le dépôt audité.
 """
@@ -31,7 +31,8 @@ from report.scoring import cost
 
 ROOT = Path(__file__).resolve().parent.parent
 STATE_DIR = RUNS_DIR / "_dashboard"
-DASH_CONFIG = STATE_DIR / "config.yaml"
+OVERRIDES = STATE_DIR / "checks.json"   # {check_id: enabled} choisis dans le dashboard
+DASH_CONFIG = STATE_DIR / "config.yaml"  # config.yaml actuel + ces choix, régénéré à chaque audit
 
 app = FastAPI(title="Agent d'audit")
 _jobs: dict[str, dict] = {}
@@ -72,8 +73,13 @@ def _findings(d: Path) -> list[dict]:
 
 
 def _base_config() -> dict:
-    src = DASH_CONFIG if DASH_CONFIG.is_file() else ROOT / "config.yaml"
-    return yaml.safe_load(src.read_text(encoding="utf-8")) or {}
+    """config.yaml tel qu'il est maintenant, plus les activations choisies dans le dashboard."""
+    conf = yaml.safe_load((ROOT / "config.yaml").read_text(encoding="utf-8")) or {}
+    if not isinstance(conf.get("checks"), dict):
+        conf["checks"] = {}
+    for cid, enabled in _read_json(OVERRIDES, {}).items():
+        conf["checks"].setdefault(cid, {})["enabled"] = enabled
+    return conf
 
 
 def _key(f: dict) -> tuple:
@@ -190,12 +196,10 @@ class Toggle(BaseModel):
 @app.post("/api/checks/{check_id}")
 def toggle(check_id: str, t: Toggle):
     with _lock:
-        conf = _base_config()
-        if not isinstance(conf.get("checks"), dict):
-            conf["checks"] = {}
-        conf["checks"].setdefault(check_id, {})["enabled"] = t.enabled
+        data = _read_json(OVERRIDES, {})
+        data[check_id] = t.enabled
         STATE_DIR.mkdir(parents=True, exist_ok=True)
-        DASH_CONFIG.write_text(yaml.safe_dump(conf, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        OVERRIDES.write_text(json.dumps(data, indent=2), encoding="utf-8")
     return {"ok": True}
 
 
@@ -216,13 +220,12 @@ class Job(BaseModel):
 def start_job(job: Job):
     if job.repo not in repos():
         raise HTTPException(400, "dépôt inconnu")
-    if job.mode and job.mode not in ("local", "cloud", "hybride"):
+    if job.mode and job.mode not in ("local", "cloud", "hybride", "static"):
         raise HTTPException(400, "mode inconnu")
     if set(job.axes) - set(AXES):
         raise HTTPException(400, "axe inconnu")
-    if not DASH_CONFIG.is_file():
-        STATE_DIR.mkdir(parents=True, exist_ok=True)
-        DASH_CONFIG.write_text((ROOT / "config.yaml").read_text(encoding="utf-8"), encoding="utf-8")
+    STATE_DIR.mkdir(parents=True, exist_ok=True)  # régénérée à chaque audit : suit config.yaml
+    DASH_CONFIG.write_text(yaml.safe_dump(_base_config(), allow_unicode=True, sort_keys=False), encoding="utf-8")
     cmd = [sys.executable, "audit.py", str(ROOT.parent / job.repo), "--config", str(DASH_CONFIG)]
     if job.mode:
         cmd += ["--mode", job.mode]
